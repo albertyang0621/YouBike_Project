@@ -6,3 +6,4 @@ __pycache__/
 data/raw/rentals_*.zip
 docs/private/
 *.mp4
+.DS_Store
