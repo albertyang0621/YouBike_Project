@@ -74,7 +74,8 @@ R／Python 檢定核對採 p 值絕對容差 1e-10、t 值 1e-9、區間端點 1
 
 主要決策與真實錯誤見 `docs/AI_WORKFLOW.md`、`docs/actual_debug_record.md`。技能規格位於 `docs/skills/youbike-data-quality-check/SKILL.md`，僅作課程文件，沒有安裝或改動個人技能。兩次技能執行結果見 `docs/skill_runs/`。
 
-GitHub 尚未建立或上傳；學生填好真實作者資訊並持續管理版本，最後建立 `final-v1.0` 標籤，記錄 commit SHA，交同版 ZIP。勿把 `.venv`、`node_modules`、私人紀錄或金鑰上傳。大型原始 ZIP 可依 README 和 manifest 重取，或改由合法資料位置提供。
+GitHub repo：https://github.com/albertyang0621/YouBike_Project
+本機重跑：macOS arm64、Python 3.12.16、R 4.6.1；pyproj 無法安裝，未重跑地理轉換步驟（使用附帶的 data/processed）。紀錄見 docs/my_run/。；學生填好真實作者資訊並持續管理版本，最後建立 `final-v1.0` 標籤，記錄 commit SHA，交同版 ZIP。勿把 `.venv`、`node_modules`、私人紀錄或金鑰上傳。大型原始 ZIP 可依 README 和 manifest 重取，或改由合法資料位置提供。
 
 每位組員須完成實際產出、審查另一項成果、錄製講解、撰寫本人反思與填寫公開確認。非主要作者重跑、使用者試用、會議、同意和互評目前都未發生，不應把表格範本當作已完成證據。
 
