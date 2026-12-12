@@ -1,0 +1,2 @@
+pyproj==3.8.0 在 macOS arm64 (Python 3.12) 無法安裝，缺 PROJ 函式庫；未重跑 src/03_geography.py，改用附帶的 data/processed 資料。其餘測試 11/11 通過。
+R 重跑（桌面 R 4.6.1, macOS arm64）與原 WebR 結果僅在浮點第15位及 sessionInfo 不同；dashboard 重建成功。

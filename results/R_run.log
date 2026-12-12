@@ -1,0 +1,36 @@
+$group_summary
+    group n_days     mean median       sd minimum maximum
+1  office     21 217721.7 247314 74483.96   78462  302016
+2 holiday      9 193027.2 204744 47029.89  116328  255095
+
+$welch
+
+	Welch Two Sample t-test
+
+data:  holiday and office
+t = -1.0936, df = 23.556, p-value = 0.2852
+alternative hypothesis: true difference in means is not equal to 0
+95 percent confidence interval:
+ -71347.70  21958.72
+sample estimates:
+mean of x mean of y 
+ 193027.2  217721.7 
+
+
+$block_bootstrap_interval
+     2.5%     97.5% 
+-76166.01  31146.69 
+
+$station_test
+
+	Wilcoxon rank sum test with continuity correction
+
+data:  high and medium
+W = 20858, p-value = 3.696e-06
+alternative hypothesis: true location shift is not equal to 0
+
+
+$baseline_rho
+      rho 
+0.8090537 
+

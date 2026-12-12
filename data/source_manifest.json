@@ -1,0 +1,75 @@
+[
+  {
+    "path": "data/raw/rental_index.csv",
+    "url": "https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=1105750a-e8f5-4b89-9f7f-006493bb6de7",
+    "resolved_url": "https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=1105750a-e8f5-4b89-9f7f-006493bb6de7",
+    "landing_page": "https://data.taipei/dataset/detail?id=c5924c17-25db-4f1e-99c4-f8ada40f2445",
+    "provider": "臺北市政府交通局",
+    "license": "政府資料開放授權條款-第1版",
+    "encoding": "cp950",
+    "downloaded_at": "2026-12-04T15:50:42.091920+08:00",
+    "bytes": 16755,
+    "sha256": "161b5252e9f4b76e9aa52b898c91364ed89b71db8b9bc3df3d6ffef9910ef4ac"
+  },
+  {
+    "path": "data/raw/bike_availability.csv",
+    "url": "https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=55a1ce30-7c99-497c-bdcd-bb88b848c803",
+    "resolved_url": "https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=55a1ce30-7c99-497c-bdcd-bb88b848c803",
+    "landing_page": "https://data.taipei/dataset/detail?id=ba0dafae-043c-4730-b97e-2defd7af766c",
+    "provider": "臺北市政府資訊局",
+    "license": "政府資料開放授權條款-第1版",
+    "encoding": "utf-8-sig",
+    "downloaded_at": "2026-12-04T15:50:46.984700+08:00",
+    "bytes": 147256,
+    "sha256": "4865f65b2d6267de184640abb05e5adf2f3c886710e3fa935ec67508b255dc75",
+    "period": "2026-06"
+  },
+  {
+    "path": "data/raw/dock_availability.csv",
+    "url": "https://data.taipei/api/dataset/65f4c67c-56c8-4b52-abda-5b58946dfecd/resource/d969e222-7fb3-49f1-95f7-3894a8b9f2bb/download",
+    "resolved_url": "https://data.taipei/api/dataset/65f4c67c-56c8-4b52-abda-5b58946dfecd/resource/d969e222-7fb3-49f1-95f7-3894a8b9f2bb/download",
+    "landing_page": "https://data.gov.tw/dataset/174976",
+    "provider": "臺北市政府資訊局",
+    "license": "政府資料開放授權條款-第1版",
+    "encoding": "utf-8-sig",
+    "downloaded_at": "2026-12-04T15:50:51.445279+08:00",
+    "bytes": 147256,
+    "sha256": "cc06f53f01d102bf8437db0d85faca5476541224490202467b0feafae543d08e",
+    "period": "2026-06"
+  },
+  {
+    "path": "data/raw/calendar_2026.csv",
+    "url": "https://www.dgpa.gov.tw/FileConversion?filename=dgpa%2Ffiles%2F202506%2Fa52331bd-a189-466b-b0f0-cae3062bbf74.csv&name=115%E5%B9%B4%E4%B8%AD%E8%8F%AF%E6%B0%91%E5%9C%8B%E6%94%BF%E8%A1%8C%E6%94%BF%E6%A9%9F%E9%97%9C%E8%BE%A6%E5%85%AC%E6%97%A5%E6%9B%86%E8%A1%A8.csv&nfix=",
+    "resolved_url": "https://www.dgpa.gov.tw/FileConversion?filename=dgpa%2Ffiles%2F202506%2Fa52331bd-a189-466b-b0f0-cae3062bbf74.csv&name=115%E5%B9%B4%E4%B8%AD%E8%8F%AF%E6%B0%91%E5%9C%8B%E6%94%BF%E8%A1%8C%E6%94%BF%E6%A9%9F%E9%97%9C%E8%BE%A6%E5%85%AC%E6%97%A5%E6%9B%86%E8%A1%A8.csv&nfix=",
+    "landing_page": "https://data.gov.tw/dataset/14718",
+    "provider": "行政院人事行政總處",
+    "license": "政府資料開放授權條款-第1版",
+    "encoding": "utf-8-sig",
+    "downloaded_at": "2026-12-04T15:50:57.019030+08:00",
+    "bytes": 6499,
+    "sha256": "0edd80d368626eb73caa05b6c33400ec9d87691b46834d03936efb91e6a0f00d",
+    "period": "2026"
+  },
+  {
+    "path": "data/raw/rentals_202606.zip",
+    "url": "https://tcgbusfs.blob.core.windows.net/dotapp/youbike_second_ticket_opendata/2026/2026-06/202606_YouBike2.0%E7%A5%A8%E8%AD%89%E5%88%B7%E5%8D%A1%E8%B3%87%E6%96%99.zip",
+    "landing_page": "https://data.taipei/dataset/detail?id=c5924c17-25db-4f1e-99c4-f8ada40f2445",
+    "provider": "臺北市政府交通局",
+    "license": "政府資料開放授權條款-第1版",
+    "downloaded_at": "2026-12-04T15:51:57.753016+08:00",
+    "bytes": 111112718,
+    "sha256": "075edff9e14aa61ab33a8f1c0406920a38b06a1894866525ab2948affbdc5038",
+    "period": "2026-06"
+  },
+  {
+    "path": "data/raw/taipei_districts.zip",
+    "url": "https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=d8b7eb29-136f-49fc-b14b-3489d3656122",
+    "landing_page": "https://data.taipei/dataset/detail?id=1601ef3a-c253-4988-b047-943d9e786143",
+    "provider": "臺北市政府民政局",
+    "license": "政府資料開放授權條款-第1版",
+    "downloaded_at": "2026-12-04T15:56:48.183444+08:00",
+    "bytes": 174449,
+    "sha256": "77bcc347b503b8ff8a43f7e1afaaedb18877a6222282587b145adaba69afd2d9",
+    "period": "boundary layer 2022-09-15"
+  }
+]

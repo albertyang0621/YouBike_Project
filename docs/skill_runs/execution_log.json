@@ -1,0 +1,30 @@
+[
+  {
+    "case": "normal",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "src/check_quality.py",
+      "data/raw/bike_availability.csv",
+      "--output",
+      "docs/skill_runs/normal_result.json"
+    ],
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "stdout": "{\"status\": \"pass\", \"rows\": 1752, \"unique_station_ids\": 1752, \"message\": \"Required schema, uniqueness, capacity, coordinates and category checks passed.\"}\n",
+    "passed": true
+  },
+  {
+    "case": "duplicate_id",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "src/check_quality.py",
+      "docs/skill_runs/duplicate_id_input.csv",
+      "--output",
+      "docs/skill_runs/duplicate_id_result.json"
+    ],
+    "exit_code": 2,
+    "expected_exit_code": 2,
+    "stdout": "{\"status\": \"rejected\", \"error\": \"stations: duplicate station ID; stop before merging\", \"action\": \"Stop before merging. Correct the source or document the unresolved issue.\"}\n",
+    "passed": true
+  }
+]

@@ -1,0 +1,16 @@
+test_R_station_test_matches_independent_python (test_core.CoreTests.test_R_station_test_matches_independent_python) ... ok
+test_R_welch_matches_independent_python (test_core.CoreTests.test_R_welch_matches_independent_python) ... ok
+test_calendar_is_actual_second_source (test_core.CoreTests.test_calendar_is_actual_second_source) ... ok
+test_duplicate_id_stops_analysis (test_core.CoreTests.test_duplicate_id_stops_analysis) ... ok
+test_empty_table_rejected (test_core.CoreTests.test_empty_table_rejected) ... ok
+test_full_data_conservation (test_core.CoreTests.test_full_data_conservation) ... ok
+test_illegal_capacity_rejected (test_core.CoreTests.test_illegal_capacity_rejected) ... ok
+test_known_count_and_rounded_times (test_core.CoreTests.test_known_count_and_rounded_times) ... ok
+test_many_to_one_merge_guard (test_core.CoreTests.test_many_to_one_merge_guard) ... ok
+test_normal_data (test_core.CoreTests.test_normal_data) ... ok
+test_station_suffix_preserved (test_core.CoreTests.test_station_suffix_preserved) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.061s
+
+OK
