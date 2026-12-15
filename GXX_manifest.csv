@@ -1,85 +1,100 @@
 ﻿filename,relative_path,purpose,version,scope,bytes,sha256
-.gitignore,.gitignore,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,89,71d575cb438620ad52ed0d091f73936a7a8673ff8f83cf02583981702ff0af9f
-daily_trend.png,GXX/assets/daily_trend.png,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,106287,2b5b594fbc4bec3ee17c9bf5decbb6b66f94c6c62f04b02336c2c9eb14a37d89
-dashboard_preview.png,GXX/assets/dashboard_preview.png,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,614894,723769cd26be24f6fbed23b0198f59fe0dafce86b9f2e0ba41e0cc51413605be
-hourly_pattern.png,GXX/assets/hourly_pattern.png,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,116377,ae45a6166a1a533d298452b17750d056ac326afcf9a3dc9673182fec1347c80e
-plotly.min.js,GXX/assets/plotly.min.js,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,4815814,3b6e15d45dbb7fca5bd2094291e961ddc5472cd887009e6009a56dab668d721f
-plotly_LICENSE.txt,GXX/assets/plotly_LICENSE.txt,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,1086,8c45d9eaf50c2f72dd9c7ab9ef440788ba58a3538484b5c51c1f17d5128752e7
-station_map.png,GXX/assets/station_map.png,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,228604,a7496ed213495c17a116e20d032ae2013a55504abc3e0bf0653b2b661c62b7d6
-supply_comparison.png,GXX/assets/supply_comparison.png,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,53844,cafcd41a9b6f853117e557113bcc5de851b38eff67e5a390a6b74184d7ea6002
-top_stations.png,GXX/assets/top_stations.png,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,100427,ea34710860eb59903dcb7955e12897d7f6f4ee81a76a085261538f7d7adb311e
-uncertainty.png,GXX/assets/uncertainty.png,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,55670,95e88fb53c76e9c9bb1657264f111e617f8725339ff9900f8e41df7e527cb288
-index.htm,GXX/index.htm,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,1153850,c16f53306d11ef4997e5825aa6646d14edbdaf0e0840b67804856eec1f28dccd
-narration.md,GXX/media/narration.md,recording materials; no completed student video,draft-v0.1,review before course publication,5134,274e35e38de11abe0c82f9a2db8f44fc6421aa13854a344e204d0927d6f0daa3
-recording_checklist.md,GXX/media/recording_checklist.md,recording materials; no completed student video,draft-v0.1,review before course publication,672,f5ad522c3e3c173ce37b52abfe4ea659a201480553829760ebf5cf41353ae801
-subtitles_draft.srt,GXX/media/subtitles_draft.srt,recording materials; no completed student video,draft-v0.1,review before course publication,1531,3a9fbf026d512e855f3a3a6136d22b4fd15e5d0ae5a54920b8fbda9f4d5e47f4
-YouBike_Report.docx,GXX/report/YouBike_Report.docx,research report draft,draft-v0.1,review before course publication,225617,92f14eb1aadd9868555335ed50b742ec752074a733a48c54181933d82a9bbcd1
-YouBike_Report.pdf,GXX/report/YouBike_Report.pdf,research report draft,draft-v0.1,review before course publication,718822,0ca9933b0584613cbd25913a0604cf644ccfeeb07dd4f97b0073abf1261ddd48
-README.md,GXX/slides/README.md,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,692,c19c16de716bbd3798be3f1f4ca3bee69e2c40700bfa2b74aaa2a061784e6c39
-YouBike_Slides.pdf,GXX/slides/YouBike_Slides.pdf,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,886393,6e0782cd898b7b7cf0c7ec8eec61dc5340c8e4f06fed37539bb3b2e99361370c
-source_page.json,GXX/slides/source_page.json,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,220,03978405b5e34fc5cb5cde5c7f39767c80d171fb313450e20be656970e96f247
-README.md,README.md,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,5523,d68412c8c123cc1f246d6b56b4b0e02c1599cba1cd0b890ab9f7ca173921a7f6
-02_statistics.R,analysis/02_statistics.R,source code and validation,draft-v0.1,review before course publication,5688,7ce613e1d20b6845003546ea076b930def7490cb71251d2cc8bc5e5e47c01f58
-run_r_webr.mjs,analysis/run_r_webr.mjs,source code and validation,draft-v0.1,review before course publication,1659,7720f41adde1f98637476edb3c659c5ef0567409287d5bad2b9960f1c878f6ff
-app.py,app.py,source code and validation,draft-v0.1,review before course publication,5847,231c3aaef74b4499a685f716d426a537fe63a4334f99e4f61f24c68b7ddc7661
-daily_city.csv,data/processed/daily_city.csv,official data or deterministic derived data,draft-v0.1,review before course publication,1158,39d8a1953907d57c0045e8e7a3e6cf3be8bd6157ea5486776ec11fbbbf6336fd
-district_boundaries.json,data/processed/district_boundaries.json,official data or deterministic derived data,draft-v0.1,review before course publication,403422,ddac98cdbdbeea24855082e573f4cb739bacf6a422e79ffa4e6f09d08a870f42
-hourly_city.csv,data/processed/hourly_city.csv,official data or deterministic derived data,draft-v0.1,review before course publication,2044,8053535e37d24e88cd8381b70f353914ef6bbe3c647b040b7018e810f82c9d24
-quality_report.json,data/processed/quality_report.json,official data or deterministic derived data,draft-v0.1,review before course publication,1184,f4ad25a3457187a70b04d102fd8125b13005a283ba267b2721ec8e9495227ba1
-rental_example_1000.csv,data/processed/rental_example_1000.csv,official data or deterministic derived data,draft-v0.1,review before course publication,114949,459a8cc7858304e5e14cfda23818c9a684287e62ee5b6b192c6786f4a9c4a8d3
-station_daily_observed.csv,data/processed/station_daily_observed.csv,official data or deterministic derived data,draft-v0.1,review before course publication,2551106,30e615dee4a4a1c8df69ff3ebea5755008e4e160a38c5c172f916a22c8eef4fe
-station_hourly.csv,data/processed/station_hourly.csv,official data or deterministic derived data,draft-v0.1,review before course publication,48720674,d6304a800fa1b8565406e03c5a12c4b7f8e1f8884c9ee9235773039480ff9361
-station_summary.csv,data/processed/station_summary.csv,official data or deterministic derived data,draft-v0.1,review before course publication,287624,d1ab29e91b3f8ad365000cc7a0b860e2b1f51f71c8b2898421350cfe6ea72644
-stations.csv,data/processed/stations.csv,official data or deterministic derived data,draft-v0.1,review before course publication,211107,0735fc66b2a6b6d8100272abed2eb0bdebfe7daf558ab42f91f3c7889f9ba6c2
-supply_without_rental_match.csv,data/processed/supply_without_rental_match.csv,official data or deterministic derived data,draft-v0.1,review before course publication,638,ee27307d0ec93bda031701e0592598aaccd98b86f65b2871dda60c1cf18daa01
-unmatched_stations.csv,data/processed/unmatched_stations.csv,official data or deterministic derived data,draft-v0.1,review before course publication,978,e87dd6bd63c9c4aea1e161bcc3bf9aef8690cec31b25a9dba8408471087c134d
-bike_availability.csv,data/raw/bike_availability.csv,official data or deterministic derived data,draft-v0.1,review before course publication,147256,4865f65b2d6267de184640abb05e5adf2f3c886710e3fa935ec67508b255dc75
-calendar_2026.csv,data/raw/calendar_2026.csv,official data or deterministic derived data,draft-v0.1,review before course publication,6499,0edd80d368626eb73caa05b6c33400ec9d87691b46834d03936efb91e6a0f00d
-dock_availability.csv,data/raw/dock_availability.csv,official data or deterministic derived data,draft-v0.1,review before course publication,147256,cc06f53f01d102bf8437db0d85faca5476541224490202467b0feafae543d08e
-rental_index.csv,data/raw/rental_index.csv,official data or deterministic derived data,draft-v0.1,review before course publication,16755,161b5252e9f4b76e9aa52b898c91364ed89b71db8b9bc3df3d6ffef9910ef4ac
-rentals_202606.zip,data/raw/rentals_202606.zip,official data or deterministic derived data,draft-v0.1,review before course publication,111112718,075edff9e14aa61ab33a8f1c0406920a38b06a1894866525ab2948affbdc5038
-taipei_districts.zip,data/raw/taipei_districts.zip,official data or deterministic derived data,draft-v0.1,review before course publication,174449,77bcc347b503b8ff8a43f7e1afaaedb18877a6222282587b145adaba69afd2d9
-source_manifest.json,data/source_manifest.json,official data or deterministic derived data,draft-v0.1,review before course publication,4305,733c3cf5ca4cf0965de6d3d04038be079c90fba478e70287278234a1536967da
-AI_WORKFLOW.md,docs/AI_WORKFLOW.md,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,2346,070f674cf047dbfc98662678b6abd631c826024f4f9142f80f894725f25923ea
-GITHUB_SETUP.md,docs/GITHUB_SETUP.md,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,1225,33cd19c64546f73757683d898ee0c4222f1520a72d1644584a37ffee83734337
-Proposal.md,docs/Proposal.md,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,2584,afeae0e160e6941deb8e0397f697297b244ecd4269b785ef940ea8ef3f7827b5
-actual_debug_record.md,docs/actual_debug_record.md,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,1314,a15552adf7ac154b260bf4c9efd9af3f407d9a4f1f693d51a6202de2329612d1
-browser_test_results.json,docs/browser_test_results.json,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,174,7de3a6aa62c0a4ff37620bc1c1b7906e2636b0c3c79222c82bf160312ad433e4
-dashboard_stats_preview.png,docs/dashboard_stats_preview.png,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,253256,755b3bc8c6ae1799223fdfb8729dddd7993216b3ec6e7c8e2db60afc0ee1cab3
-dashboard_top_preview.png,docs/dashboard_top_preview.png,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,263509,2fd1be6edcdc4a8ae7c6b5d38e645eb3e51eb46065a86366a8bfe820726926a3
-mobile_preview.png,docs/mobile_preview.png,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,518561,f297e505bba0e7277c60e78771eb4b5cbcc81f778c178c56b3761275861fbb1e
-preparation_run.log,docs/preparation_run.log,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,1308,553e51e53521a1dbff09bd24529a70bcb70fca80f7790c4af1bf258fea48652c
-python_environment.txt,docs/python_environment.txt,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,229,259f31d4895bdd1dc6771180a296cf034c16a3798edb4f02d25e5fe233fd7079
-duplicate_id_input.csv,docs/skill_runs/duplicate_id_input.csv,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,147328,b2bef091b5d4e24a0b08eae750e31c4a1c46ebff32a9afb411291b6b31e2600d
-duplicate_id_result.json,docs/skill_runs/duplicate_id_result.json,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,181,889bcc3523b2fa7abe3b7ca7ee3a3dd1f3e15dbfcbf7219b9180bbca68cd637a
-execution_log.json,docs/skill_runs/execution_log.json,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,1084,1de52f2c4b03c8571c59dc9b0eaad8f67ac44045e5b5d49527a7fede29e209ff
-normal_result.json,docs/skill_runs/normal_result.json,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,163,8cc8067e05ef9b99add1cc68d6b676462762ca19e36711851cd5a652031a35a3
-SKILL.md,docs/skills/youbike-data-quality-check/SKILL.md,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,1503,4007ae311b8abb463ae0a55492cbe2e997efb9d35fa9497abf968c0865bcbb25
-test_results.txt,docs/test_results.txt,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,1126,b2fcfcd50cb377bcfae572e3643f8404d6b9e5c6f61d90cc11274df52cb5d7a9
-交件核對表.md,docs/交件核對表.md,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,1809,a596acb71c42c8e1086b1c9529dc7c1b2b30b124a7ccb7d23df2b2cb40d0675a
-操作教學.md,docs/操作教學.md,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,6175,2cee63e020826caf5a2fa0ee6a1298cb10fde560c08f0859f9a9d2dc43ab432d
-資料字典.md,docs/資料字典.md,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,3996,58d24ec487e2de1e1b2b5ebe2af5cd2564ce20dcc86076d3f84b75a480196775
-package-lock.json,package-lock.json,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,45795,b373d99feceaf2b29d9a76a11e2190f560be75ab36521b8d6f3a86bf70cad539
-package.json,package.json,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,167,e7aca1904ef2e33ba37f5243c872eb09ce4e623f1b23edb2251aed1b51bd6a4b
-renv.lock,renv.lock,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,109,d23185517e9a2c0a303b7ff3ed0db8f1982bf11088e2567be8d801d18c2a4431
-requirements.txt,requirements.txt,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,139,b44180dad44a3f4734128b604b060ef803e897c2f92cb912130932c338f98b6e
-R_run.log,results/R_run.log,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,766,ba6cfcfad08b6e42b9efadbcc73a7c6ed2b4fedbef45aeb73315741711395b36
-baseline_comparison.csv,results/baseline_comparison.csv,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,103,9f09155e068dc52e88015ac22d8a3b987e82182049168bd59b1a3ce9399cec2b
-block_bootstrap.csv,results/block_bootstrap.csv,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,173,c3566cc7f6a7d1c8aae8440832549f096e208d74add1065bea5fded3a96c1871
-dashboard_payload.json,results/dashboard_payload.json,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,1133638,76ca3abe31c16f931ef26cefa6ba8cc9af933f55c2271b9a86f0e18b7e4506af
-group_summary.csv,results/group_summary.csv,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,191,38b6fcf255fda7edb1409c0ada9e42242f3f940c51da080855ca4451cb62d6eb
-hac_model.csv,results/hac_model.csv,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,464,2604be45482ff8fb3366110d576312526319d4efcc004736c3452e1885a5b1f4
-model_diagnostics.csv,results/model_diagnostics.csv,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,1475,fdf6db4355c579c713ac3b4c2f8443e126ad3f0144cb52afe846542add27cc42
-sessionInfo.txt,results/sessionInfo.txt,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,441,76542ce11eaf13f4c7cc7bff68030e1f6174860bd4dd1008991170ac3342d570
-station_test.csv,results/station_test.csv,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,216,cbf7ebbb8003c23bffb27b252cdd712d40e112cded7425b8704cce5c55289795
-welch_test.csv,results/welch_test.csv,"documentation, environment, interface or evidence",draft-v0.1,review before course publication,280,a5523be95c32ac2163b47f9019b22c2dff84c17b08b01d8a18783d9f9f4e627e
-00_download.py,src/00_download.py,source code and validation,draft-v0.1,review before course publication,1447,301cfec423e260d43b663044768149f7a3fee79c8e2451c6489576ff0d9b3460
-01_prepare.py,src/01_prepare.py,source code and validation,draft-v0.1,review before course publication,10442,4ad0b7739b2639f7ea0064d583b8d860e1019ba71c55e37667d105ae64018c50
-03_geography.py,src/03_geography.py,source code and validation,draft-v0.1,review before course publication,2605,b9331e0d0c22ab6082255668cf1ddaa28a0c2be0f8639b2361b8e091ee50f53b
-04_build_dashboard.py,src/04_build_dashboard.py,source code and validation,draft-v0.1,review before course publication,6702,f1a23825e5f89b1fcc972958332ab77c6bd34afde3725f57ac6b9f992c24bde1
-05_build_report.py,src/05_build_report.py,source code and validation,draft-v0.1,review before course publication,19836,9ec46e231bd7af52449f7c2ae4d88eaf69298e54ef5ce30c3d71d6c1cf2f80b6
-06_package.py,src/06_package.py,source code and validation,draft-v0.1,review before course publication,4040,8d0b9d49bd2f0bc738837ab5fa97c80cb734192fcddad33abccd4e58fe56c8f8
-build_slides_callback.js,src/build_slides_callback.js,source code and validation,draft-v0.1,review before course publication,14802,5640a2e21b26a0e60f2b7ffdcea691da71d09f2ee692a5f48daf4ed23aa4f4b1
-check_quality.py,src/check_quality.py,source code and validation,draft-v0.1,review before course publication,1244,866bd3f8d5e9d74258621bb085ae76d622d442ea7e262f3db9ed1af4ff463ee2
-dashboard_template.html,src/dashboard_template.html,source code and validation,draft-v0.1,review before course publication,20223,5a7f960395d78b86f7cafaec31ffadc29bb951e0158015128bbd74fffbea0055
-test_core.py,tests/test_core.py,source code and validation,draft-v0.1,review before course publication,3912,ca63c5e86ade7df324780b0fae2be3e71fe27d56b6705666794d7b049d604139
+.Rprofile,.Rprofile,"documentation, environment, license or evidence",test-v0.2,public,26,3f9d62fc3f1bf5888a09816101b705f9844ef4cd44ee5ad157f4168dac4af4d4
+.env.example,.env.example,"documentation, environment, license or evidence",test-v0.2,public,420,b37d999109566a26f6eb9aa6eee5a0f973849a8f1d333f13c583c940d135bb84
+.gitignore,.gitignore,"documentation, environment, license or evidence",test-v0.2,public,229,8ca1f4439a91d8733d846468fbfd274d755168bb54be8855d28eb3ab603d511e
+daily_trend.png,GXX/assets/daily_trend.png,website and reproducibility package,test-v0.2,draft - review before final submission,109416,f3482b6a1a866ef4dcd0b1cc27165968bb0cdba074071ded4af62fc380a2f124
+dashboard_preview.png,GXX/assets/dashboard_preview.png,website and reproducibility package,test-v0.2,draft - review before final submission,614894,723769cd26be24f6fbed23b0198f59fe0dafce86b9f2e0ba41e0cc51413605be
+hourly_pattern.png,GXX/assets/hourly_pattern.png,website and reproducibility package,test-v0.2,draft - review before final submission,118881,6e6ac320b5522fc137b161a82af8efc34090ce436cb7ce772a14e221c2e8d0b1
+plotly.min.js,GXX/assets/plotly.min.js,website and reproducibility package,test-v0.2,draft - review before final submission,4815814,3b6e15d45dbb7fca5bd2094291e961ddc5472cd887009e6009a56dab668d721f
+plotly_LICENSE.txt,GXX/assets/plotly_LICENSE.txt,website and reproducibility package,test-v0.2,draft - review before final submission,1086,8c45d9eaf50c2f72dd9c7ab9ef440788ba58a3538484b5c51c1f17d5128752e7
+station_map.png,GXX/assets/station_map.png,website and reproducibility package,test-v0.2,draft - review before final submission,218551,88970936080bfd06f1fe00ae8ad4681de28b9426ae1d5bacdd35f589fbdd8dd4
+supply_comparison.png,GXX/assets/supply_comparison.png,website and reproducibility package,test-v0.2,draft - review before final submission,55317,ba8a53b136749e28f6624f19e84c7fa6dea3001fbbe868d264bf859113013077
+top_stations.png,GXX/assets/top_stations.png,website and reproducibility package,test-v0.2,draft - review before final submission,99333,298dc792601bf87cea2094ee11e16fa3dae9142d796335a64ad9a126fbbec903
+uncertainty.png,GXX/assets/uncertainty.png,website and reproducibility package,test-v0.2,draft - review before final submission,55908,47d53b063347748d031b97e07ad2ad14425f31aad7af2f0a68e3f246231c6ecb
+index.htm,GXX/index.htm,website and reproducibility package,test-v0.2,draft - review before final submission,1161938,e9c472bf2acac9dd0b39b434f9a5798bfcb4ff8b1089aefd2e87f6236869c701
+narration.md,GXX/media/narration.md,recording materials; no completed student video,test-v0.2,draft - review before final submission,5134,274e35e38de11abe0c82f9a2db8f44fc6421aa13854a344e204d0927d6f0daa3
+recording_checklist.md,GXX/media/recording_checklist.md,recording materials; no completed student video,test-v0.2,draft - review before final submission,672,f5ad522c3e3c173ce37b52abfe4ea659a201480553829760ebf5cf41353ae801
+subtitles_draft.srt,GXX/media/subtitles_draft.srt,recording materials; no completed student video,test-v0.2,draft - review before final submission,1531,3a9fbf026d512e855f3a3a6136d22b4fd15e5d0ae5a54920b8fbda9f4d5e47f4
+GXX_Report.docx,GXX/report/GXX_Report.docx,research report,test-v0.2,draft - review before final submission,238606,ecadff6f190028dbe507222abd9d825103e549bce9851a3d0de3eef55cb2f6b0
+YouBike_Report.docx,GXX/report/YouBike_Report.docx,research report,test-v0.2,draft - review before final submission,236147,25d17d28837220fe53f2aa9af3f0a987a4e4ebe581bb8b909a4755acab31cac5
+YouBike_Report.pdf,GXX/report/YouBike_Report.pdf,research report,test-v0.2,draft - review before final submission,718822,0ca9933b0584613cbd25913a0604cf644ccfeeb07dd4f97b0073abf1261ddd48
+README.md,GXX/repro/README.md,website and reproducibility package,test-v0.2,draft - review before final submission,1793,67295a66c2d7b9580cbcbbe788215a5bf89f7876d5924677f013bb0b9cbc134c
+rental_example_1000.csv,GXX/repro/rental_example_1000.csv,website and reproducibility package,test-v0.2,draft - review before final submission,114949,459a8cc7858304e5e14cfda23818c9a684287e62ee5b6b192c6786f4a9c4a8d3
+README.md,GXX/slides/README.md,presentation slides; missing exported PPTX,test-v0.2,draft - review before final submission,692,c19c16de716bbd3798be3f1f4ca3bee69e2c40700bfa2b74aaa2a061784e6c39
+YouBike_Slides.pdf,GXX/slides/YouBike_Slides.pdf,presentation slides; missing exported PPTX,test-v0.2,draft - review before final submission,886393,6e0782cd898b7b7cf0c7ec8eec61dc5340c8e4f06fed37539bb3b2e99361370c
+source_page.json,GXX/slides/source_page.json,presentation slides; missing exported PPTX,test-v0.2,draft - review before final submission,220,03978405b5e34fc5cb5cde5c7f39767c80d171fb313450e20be656970e96f247
+LICENSE,LICENSE,"documentation, environment, license or evidence",test-v0.2,public,1486,bf2927514137605f00293c27da1ec46402ce09aebf7357a27acd6bc5a270a04d
+README.md,README.md,"documentation, environment, license or evidence",test-v0.2,public,7157,a60c963cbc427d43747d869d2d3ccf0f82ae083bf9f0dd5b47ad50c3508b4b2c
+02_statistics.R,analysis/02_statistics.R,source code and validation,test-v0.2,public,5731,3648260c77eae11447d3d2555a96bc22c91d1411bf0405cdc24aa1dbbbacd827
+run_r_webr.mjs,analysis/run_r_webr.mjs,source code and validation,test-v0.2,public,1659,7720f41adde1f98637476edb3c659c5ef0567409287d5bad2b9960f1c878f6ff
+app.py,app.py,source code and validation,test-v0.2,public,5847,231c3aaef74b4499a685f716d426a537fe63a4334f99e4f61f24c68b7ddc7661
+daily_city.csv,data/processed/daily_city.csv,official data or deterministic derived data,test-v0.2,public,1158,39d8a1953907d57c0045e8e7a3e6cf3be8bd6157ea5486776ec11fbbbf6336fd
+district_boundaries.json,data/processed/district_boundaries.json,official data or deterministic derived data,test-v0.2,public,403422,ddac98cdbdbeea24855082e573f4cb739bacf6a422e79ffa4e6f09d08a870f42
+hourly_city.csv,data/processed/hourly_city.csv,official data or deterministic derived data,test-v0.2,public,2044,8053535e37d24e88cd8381b70f353914ef6bbe3c647b040b7018e810f82c9d24
+quality_report.json,data/processed/quality_report.json,official data or deterministic derived data,test-v0.2,public,1184,f4ad25a3457187a70b04d102fd8125b13005a283ba267b2721ec8e9495227ba1
+rental_example_1000.csv,data/processed/rental_example_1000.csv,official data or deterministic derived data,test-v0.2,public,114949,459a8cc7858304e5e14cfda23818c9a684287e62ee5b6b192c6786f4a9c4a8d3
+station_daily_observed.csv,data/processed/station_daily_observed.csv,official data or deterministic derived data,test-v0.2,public,2551106,30e615dee4a4a1c8df69ff3ebea5755008e4e160a38c5c172f916a22c8eef4fe
+station_hourly.csv,data/processed/station_hourly.csv,official raw ZIP or large regenerable derived table (>45MB),test-v0.2,public (excluded from git >45MB; regenerate via 00_download.py/01_prepare.py),48720674,d6304a800fa1b8565406e03c5a12c4b7f8e1f8884c9ee9235773039480ff9361
+station_summary.csv,data/processed/station_summary.csv,official data or deterministic derived data,test-v0.2,public,287624,d1ab29e91b3f8ad365000cc7a0b860e2b1f51f71c8b2898421350cfe6ea72644
+stations.csv,data/processed/stations.csv,official data or deterministic derived data,test-v0.2,public,211107,0735fc66b2a6b6d8100272abed2eb0bdebfe7daf558ab42f91f3c7889f9ba6c2
+supply_without_rental_match.csv,data/processed/supply_without_rental_match.csv,official data or deterministic derived data,test-v0.2,public,638,ee27307d0ec93bda031701e0592598aaccd98b86f65b2871dda60c1cf18daa01
+unmatched_stations.csv,data/processed/unmatched_stations.csv,official data or deterministic derived data,test-v0.2,public,978,e87dd6bd63c9c4aea1e161bcc3bf9aef8690cec31b25a9dba8408471087c134d
+bike_availability.csv,data/raw/bike_availability.csv,official data or deterministic derived data,test-v0.2,public,147256,4865f65b2d6267de184640abb05e5adf2f3c886710e3fa935ec67508b255dc75
+calendar_2026.csv,data/raw/calendar_2026.csv,official data or deterministic derived data,test-v0.2,public,6499,0edd80d368626eb73caa05b6c33400ec9d87691b46834d03936efb91e6a0f00d
+dock_availability.csv,data/raw/dock_availability.csv,official data or deterministic derived data,test-v0.2,public,147256,cc06f53f01d102bf8437db0d85faca5476541224490202467b0feafae543d08e
+rental_index.csv,data/raw/rental_index.csv,official data or deterministic derived data,test-v0.2,public,16755,161b5252e9f4b76e9aa52b898c91364ed89b71db8b9bc3df3d6ffef9910ef4ac
+rentals_202606.zip,data/raw/rentals_202606.zip,official raw ZIP or large regenerable derived table (>45MB),test-v0.2,public (excluded from git >45MB; regenerate via 00_download.py/01_prepare.py),111112718,075edff9e14aa61ab33a8f1c0406920a38b06a1894866525ab2948affbdc5038
+taipei_districts.zip,data/raw/taipei_districts.zip,official data or deterministic derived data,test-v0.2,public,174449,77bcc347b503b8ff8a43f7e1afaaedb18877a6222282587b145adaba69afd2d9
+source_manifest.json,data/source_manifest.json,official data or deterministic derived data,test-v0.2,public,4305,733c3cf5ca4cf0965de6d3d04038be079c90fba478e70287278234a1536967da
+AI_WORKFLOW.md,docs/AI_WORKFLOW.md,"documentation, environment, license or evidence",test-v0.2,public,6720,3976b6d49654ede53eae5fd299ff57d6d6181d98f5946d17ee74cd1910cbb139
+GITHUB_SETUP.md,docs/GITHUB_SETUP.md,"documentation, environment, license or evidence",test-v0.2,public,1225,33cd19c64546f73757683d898ee0c4222f1520a72d1644584a37ffee83734337
+Proposal.md,docs/Proposal.md,"documentation, environment, license or evidence",test-v0.2,public,2584,afeae0e160e6941deb8e0397f697297b244ecd4269b785ef940ea8ef3f7827b5
+TEAM_RECORDS.md,docs/TEAM_RECORDS.md,"documentation, environment, license or evidence",test-v0.2,public,5691,2cd76232f204e5469db5cce91a409962c9200cdd7881d9f3d3a7028e0ffbca64
+TEST_LOG.md,docs/TEST_LOG.md,"documentation, environment, license or evidence",test-v0.2,public,5534,2e1d52cf222ef33afa834d4f0b3b7a1f85b91fd8a7dbd24b063d3d54b13ff9d4
+U01_INDEPENDENT_RERUN.md,docs/U01_INDEPENDENT_RERUN.md,"documentation, environment, license or evidence",test-v0.2,public,5004,0e827ab03168e0cd808b227893dcf0117053af1e7544c05d81a2a208b289536d
+U02_USER_TEST_FORM.md,docs/U02_USER_TEST_FORM.md,"documentation, environment, license or evidence",test-v0.2,public,4752,0eab6a89bd7aca739b9bffac01e83a6ee938186979f36e6fe74bbcf1c778c906
+actual_debug_record.md,docs/actual_debug_record.md,"documentation, environment, license or evidence",test-v0.2,public,6762,6421f6379019931e21c86fcb9b111bf700b41c523cd3d8ae945ee6544100e90f
+browser_test_results.json,docs/browser_test_results.json,"documentation, environment, license or evidence",test-v0.2,public,174,7de3a6aa62c0a4ff37620bc1c1b7906e2636b0c3c79222c82bf160312ad433e4
+dashboard_stats_preview.png,docs/dashboard_stats_preview.png,"documentation, environment, license or evidence",test-v0.2,public,253256,755b3bc8c6ae1799223fdfb8729dddd7993216b3ec6e7c8e2db60afc0ee1cab3
+dashboard_top_preview.png,docs/dashboard_top_preview.png,"documentation, environment, license or evidence",test-v0.2,public,263509,2fd1be6edcdc4a8ae7c6b5d38e645eb3e51eb46065a86366a8bfe820726926a3
+mobile_preview.png,docs/mobile_preview.png,"documentation, environment, license or evidence",test-v0.2,public,518561,f297e505bba0e7277c60e78771eb4b5cbcc81f778c178c56b3761275861fbb1e
+preparation_run.log,docs/preparation_run.log,"documentation, environment, license or evidence",test-v0.2,public,1308,553e51e53521a1dbff09bd24529a70bcb70fca80f7790c4af1bf258fea48652c
+python_environment.txt,docs/python_environment.txt,"documentation, environment, license or evidence",test-v0.2,public,222,fbdc45be52b77bbcb2ea5f0d8a74d69c285f89fc06cd23954e5c4ed5ac0cdb14
+duplicate_id_input.csv,docs/skill_runs/duplicate_id_input.csv,"documentation, environment, license or evidence",test-v0.2,public,147328,b2bef091b5d4e24a0b08eae750e31c4a1c46ebff32a9afb411291b6b31e2600d
+duplicate_id_result.json,docs/skill_runs/duplicate_id_result.json,"documentation, environment, license or evidence",test-v0.2,public,181,889bcc3523b2fa7abe3b7ca7ee3a3dd1f3e15dbfcbf7219b9180bbca68cd637a
+execution_log.json,docs/skill_runs/execution_log.json,"documentation, environment, license or evidence",test-v0.2,public,1473,adbb21d680e3dc7770fdf0d29d274357c3d639236ed082840bab313a9fa36c27
+invalid_capacity_input.csv,docs/skill_runs/invalid_capacity_input.csv,"documentation, environment, license or evidence",test-v0.2,public,471,f95ed81d0ad1b8f300c8e7063a6243469f5393de5c25d15bcab35435fa2dfd8c
+invalid_capacity_result.json,docs/skill_runs/invalid_capacity_result.json,"documentation, environment, license or evidence",test-v0.2,public,165,b46206960b855d666513903eb541907ff8d8561b004e4e0116b72481cc4a73d2
+normal_result.json,docs/skill_runs/normal_result.json,"documentation, environment, license or evidence",test-v0.2,public,163,8cc8067e05ef9b99add1cc68d6b676462762ca19e36711851cd5a652031a35a3
+SKILL.md,docs/skills/youbike-data-quality-check/SKILL.md,"documentation, environment, license or evidence",test-v0.2,public,2242,3da9fa9fc7e0776be4b0b56e30cbb6e4e5e273046e60d62d693329dae6a347fa
+test_results.txt,docs/test_results.txt,"documentation, environment, license or evidence",test-v0.2,public,1568,0b7906da96ecaf1765597d9d105114fe6153104b7629707f1f82eae54419b65c
+交件核對表.md,docs/交件核對表.md,"documentation, environment, license or evidence",test-v0.2,public,1809,a596acb71c42c8e1086b1c9529dc7c1b2b30b124a7ccb7d23df2b2cb40d0675a
+操作教學.md,docs/操作教學.md,"documentation, environment, license or evidence",test-v0.2,public,6175,2cee63e020826caf5a2fa0ee6a1298cb10fde560c08f0859f9a9d2dc43ab432d
+資料字典.md,docs/資料字典.md,"documentation, environment, license or evidence",test-v0.2,public,3996,58d24ec487e2de1e1b2b5ebe2af5cd2564ce20dcc86076d3f84b75a480196775
+package-lock.json,package-lock.json,"documentation, environment, license or evidence",test-v0.2,draft - review before final submission,45795,b373d99feceaf2b29d9a76a11e2190f560be75ab36521b8d6f3a86bf70cad539
+package.json,package.json,"documentation, environment, license or evidence",test-v0.2,draft - review before final submission,167,e7aca1904ef2e33ba37f5243c872eb09ce4e623f1b23edb2251aed1b51bd6a4b
+.gitignore,renv/.gitignore,"documentation, environment, license or evidence",test-v0.2,public,56,2c31e978189a98022566bd6084936f5608222b2bb9230b8d189b5a1c97a2c2da
+activate.R,renv/activate.R,"documentation, environment, license or evidence",test-v0.2,public,40247,10cb02fe000afc9814ca287f18c9e525dd8a031712a440e48eef6e1893eed94b
+settings.json,renv/settings.json,"documentation, environment, license or evidence",test-v0.2,public,498,eb91e8bb720adfddef2180a30a377f2f790742008218aea65002b8e89bb143b8
+renv.lock,renv.lock,"documentation, environment, license or evidence",test-v0.2,public,2435,ed18165d16bf7e6102c12552e29a32c2eca27890f970370da2e5da693afa9224
+requirements.txt,requirements.txt,"documentation, environment, license or evidence",test-v0.2,public,139,b44180dad44a3f4734128b604b060ef803e897c2f92cb912130932c338f98b6e
+R_run.log,results/R_run.log,"documentation, environment, license or evidence",test-v0.2,public,766,ba6cfcfad08b6e42b9efadbcc73a7c6ed2b4fedbef45aeb73315741711395b36
+baseline_comparison.csv,results/baseline_comparison.csv,"documentation, environment, license or evidence",test-v0.2,public,103,9f09155e068dc52e88015ac22d8a3b987e82182049168bd59b1a3ce9399cec2b
+block_bootstrap.csv,results/block_bootstrap.csv,"documentation, environment, license or evidence",test-v0.2,public,173,c3566cc7f6a7d1c8aae8440832549f096e208d74add1065bea5fded3a96c1871
+dashboard_payload.json,results/dashboard_payload.json,"documentation, environment, license or evidence",test-v0.2,public,1133638,b1d72e47a898f6ec8c0bb0a1b2aef1ae4caf3ab1f601c1ac4d44ddcbcab3782c
+group_summary.csv,results/group_summary.csv,"documentation, environment, license or evidence",test-v0.2,public,191,38b6fcf255fda7edb1409c0ada9e42242f3f940c51da080855ca4451cb62d6eb
+hac_model.csv,results/hac_model.csv,"documentation, environment, license or evidence",test-v0.2,public,461,6f8df7fad015a71a59e379bc22ddb2264b1c652578f37cf62b3393560c55d2aa
+model_diagnostics.csv,results/model_diagnostics.csv,"documentation, environment, license or evidence",test-v0.2,public,1476,784902db5491f05624a74f534e91aef30bcc1f2e7fa243d784d51e3ed35c9be4
+sessionInfo.txt,results/sessionInfo.txt,"documentation, environment, license or evidence",test-v0.2,public,571,ec17388cfe628a7961bb827da580f3d1c3bb7358391e814467533952036c0295
+station_test.csv,results/station_test.csv,"documentation, environment, license or evidence",test-v0.2,public,216,cbf7ebbb8003c23bffb27b252cdd712d40e112cded7425b8704cce5c55289795
+welch_test.csv,results/welch_test.csv,"documentation, environment, license or evidence",test-v0.2,public,280,ed573145770be75f7055125e18dc42e61a03d5f3a74938b1c0993481207bcb78
+00_download.py,src/00_download.py,source code and validation,test-v0.2,public,1447,301cfec423e260d43b663044768149f7a3fee79c8e2451c6489576ff0d9b3460
+01_prepare.py,src/01_prepare.py,source code and validation,test-v0.2,public,10770,a37c3e720a5aa8b76ba52aec5b5c0dea59aa4ba182c657412c599b7f86da72be
+03_geography.py,src/03_geography.py,source code and validation,test-v0.2,public,2605,b9331e0d0c22ab6082255668cf1ddaa28a0c2be0f8639b2361b8e091ee50f53b
+04_build_dashboard.py,src/04_build_dashboard.py,source code and validation,test-v0.2,public,6702,f1a23825e5f89b1fcc972958332ab77c6bd34afde3725f57ac6b9f992c24bde1
+05_build_report.py,src/05_build_report.py,source code and validation,test-v0.2,public,26920,973496b01d725d8d7ef521394abba91c69c63dbf839ce24aaca4d23ee655bb88
+06_package.py,src/06_package.py,source code and validation,test-v0.2,public,4040,8d0b9d49bd2f0bc738837ab5fa97c80cb734192fcddad33abccd4e58fe56c8f8
+build_slides_callback.js,src/build_slides_callback.js,source code and validation,test-v0.2,public,14802,5640a2e21b26a0e60f2b7ffdcea691da71d09f2ee692a5f48daf4ed23aa4f4b1
+check_quality.py,src/check_quality.py,source code and validation,test-v0.2,public,1244,866bd3f8d5e9d74258621bb085ae76d622d442ea7e262f3db9ed1af4ff463ee2
+dashboard_template.html,src/dashboard_template.html,source code and validation,test-v0.2,public,28311,f5d8a6ae8596a8d89cf311596d7de9d39ee61e3d2766f4df94bb37f6147754d8
+test_core.py,tests/test_core.py,source code and validation,test-v0.2,public,5764,57650ed6644da01715fd0d44769d69f7ca1ba67b9910c88bd81e7809d62ef804

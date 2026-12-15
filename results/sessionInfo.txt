@@ -1,13 +1,13 @@
 R version 4.6.1 (2026-06-24)
 Platform: aarch64-apple-darwin23
-Running under: macOS Ventura 13.0
+Running under: macOS Sonoma 14.7.6
 
 Matrix products: default
 BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib 
 LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
 
 locale:
-[1] en_US.UTF-8/en_US.UTF-8/en_US.UTF-8/C/en_US.UTF-8/en_US.UTF-8
+[1] zh_TW/zh_TW/zh_TW/C/zh_TW/zh_TW
 
 time zone: Asia/Taipei
 tzcode source: internal

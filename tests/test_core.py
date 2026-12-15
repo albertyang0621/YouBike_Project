@@ -76,4 +76,31 @@ class CoreTests(unittest.TestCase):
         self.assertAlmostEqual(t.statistic,r.W,places=6)
         self.assertAlmostEqual(t.pvalue,r.p_value,places=10)
 
+    def test_unknown_category_rejected(self):
+        bad=self.stations.head(1).copy();bad.loc[0,"category"]="極低"
+        with self.assertRaisesRegex(ValueError,"unknown category"): prep.validate_stations(bad)
+
+    def test_out_of_bounds_coordinates_rejected(self):
+        bad=self.stations.head(1).copy();bad.loc[0,"latitude"]=35.0
+        with self.assertRaisesRegex(ValueError,"coordinates outside"): prep.validate_stations(bad)
+
+    def test_blank_name_and_nonnumeric_capacity_rejected(self):
+        bad_name=self.stations.head(1).copy();bad_name.loc[0,"stop_name"]="   "
+        with self.assertRaisesRegex(ValueError,"blank station name"): prep.validate_stations(bad_name)
+        bad_cap=self.stations.head(1).copy();bad_cap["capacity"]=bad_cap["capacity"].astype(object);bad_cap.loc[0,"capacity"]="N/A"
+        with self.assertRaisesRegex(ValueError,"capacity must be positive"): prep.validate_stations(bad_cap)
+
+    def test_skill_checker_cli_normal_and_rejected(self):
+        import subprocess, sys, tempfile
+        checker = ROOT / "src/check_quality.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            out_ok = Path(tmp) / "ok.json"
+            p_ok = subprocess.run([sys.executable, str(checker), str(ROOT/"data/raw/bike_availability.csv"), "--output", str(out_ok)], capture_output=True, text=True)
+            self.assertEqual(p_ok.returncode, 0)
+            self.assertEqual(json.loads(out_ok.read_text(encoding="utf-8"))["status"], "pass")
+            out_bad = Path(tmp) / "bad.json"
+            p_bad = subprocess.run([sys.executable, str(checker), str(ROOT/"docs/skill_runs/duplicate_id_input.csv"), "--output", str(out_bad)], capture_output=True, text=True)
+            self.assertEqual(p_bad.returncode, 2)
+            self.assertEqual(json.loads(out_bad.read_text(encoding="utf-8"))["status"], "rejected")
+
 if __name__=="__main__": unittest.main(verbosity=2)

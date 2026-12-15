@@ -28,11 +28,16 @@ def validate_stations(df, label="stations"):
         raise ValueError(f"{label}: empty table")
     if df[list(required)].isna().any().any():
         raise ValueError(f"{label}: missing required value")
+    if df.stop_name.astype(str).str.strip().eq("").any():
+        raise ValueError(f"{label}: blank station name")
     if df.stop_id.duplicated().any():
         raise ValueError(f"{label}: duplicate station ID; stop before merging")
-    if (df.capacity <= 0).any():
+    capacity = pd.to_numeric(df.capacity, errors="coerce")
+    lon = pd.to_numeric(df.longitude, errors="coerce")
+    lat = pd.to_numeric(df.latitude, errors="coerce")
+    if capacity.isna().any() or (capacity <= 0).any():
         raise ValueError(f"{label}: capacity must be positive")
-    if not df.longitude.between(120, 123).all() or not df.latitude.between(24, 26).all():
+    if lon.isna().any() or lat.isna().any() or not lon.between(120, 123).all() or not lat.between(24, 26).all():
         raise ValueError(f"{label}: coordinates outside expected northern Taiwan bounds")
     if not df.category.isin(["高", "中", "低"]).all():
         raise ValueError(f"{label}: unknown category")
