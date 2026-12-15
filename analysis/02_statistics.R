@@ -85,8 +85,10 @@ run_analysis <- function() {
     top10_jaccard=length(intersect(top_volume,top_intensity))/length(union(top_volume,top_intensity))),
     "results/baseline_comparison.csv", row.names=FALSE)
   writeLines(capture.output(sessionInfo()), "results/sessionInfo.txt")
-  writeLines(sprintf('{"R":{"Version":"%s","Repositories":[{"Name":"CRAN","URL":"https://cloud.r-project.org"}]},"Packages":{}}',
-                     as.character(getRversion())), "renv.lock")
+  if (!file.exists("renv.lock")) {
+    writeLines(sprintf('{"R":{"Version":"%s","Repositories":[{"Name":"CRAN","URL":"https://cloud.r-project.org"}]},"Packages":{}}',
+                       as.character(getRversion())), "renv.lock")
+  }
   writeLines(capture.output(list(group_summary=group_summary, welch=welch,
     block_bootstrap_interval=ci, station_test=if(exists("w")) w else NULL,
     baseline_rho=rho$estimate)), "results/R_run.log")

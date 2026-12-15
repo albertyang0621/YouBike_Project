@@ -1,171 +1,326 @@
-"""Build the editable course report from actual saved results, never invented data."""
+"""Build GXX/report/GXX_Report.docx from actual saved results with native Word TOC field."""
 from pathlib import Path
 import json
 import pandas as pd
 from docx import Document
-from docx.shared import Inches,Pt,RGBColor
+from docx.shared import Inches, Pt, RGBColor
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 
-ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/"GXX/report"
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "GXX/report"
+
+
+def add_toc_field(doc):
+    p = doc.add_paragraph()
+    p.paragraph_format.space_before = Pt(4)
+    p.paragraph_format.space_after = Pt(6)
+    run = p.add_run()
+    fld_begin = OxmlElement("w:fldChar")
+    fld_begin.set(qn("w:fldCharType"), "begin")
+    instr = OxmlElement("w:instrText")
+    instr.set(qn("xml:space"), "preserve")
+    instr.text = 'TOC \\o "1-2" \\h \\z \\u'
+    fld_sep = OxmlElement("w:fldChar")
+    fld_sep.set(qn("w:fldCharType"), "separate")
+    placeholder = OxmlElement("w:t")
+    placeholder.text = "（請在 Microsoft Word 中於此處按右鍵選「更新功能變數」→「更新整個目錄」，再匯出同版 PDF。）"
+    fld_end = OxmlElement("w:fldChar")
+    fld_end.set(qn("w:fldCharType"), "end")
+    run._r.append(fld_begin)
+    run._r.append(instr)
+    run._r.append(fld_sep)
+    run._r.append(placeholder)
+    run._r.append(fld_end)
+
+
+def enable_update_fields_on_open(doc):
+    settings = doc.settings.element
+    update = OxmlElement("w:updateFields")
+    update.set(qn("w:val"), "true")
+    settings.append(update)
+
 
 def main():
-    OUT.mkdir(parents=True,exist_ok=True)
-    p=ROOT/"data/processed";r=ROOT/"results"
-    qa=json.loads((p/"quality_report.json").read_text())
-    s=pd.read_csv(p/"station_summary.csv");d=pd.read_csv(p/"daily_city.csv")
-    w=pd.read_csv(r/"welch_test.csv").iloc[0];b=pd.read_csv(r/"block_bootstrap.csv").iloc[0]
-    t=pd.read_csv(r/"station_test.csv").iloc[0];baseline=pd.read_csv(r/"baseline_comparison.csv").iloc[0]
-    doc=Document();sec=doc.sections[0]
-    sec.page_width=Inches(8.5);sec.page_height=Inches(11)
-    sec.top_margin=sec.bottom_margin=sec.left_margin=sec.right_margin=Inches(1)
-    for name in ['Normal','Title','Subtitle','Heading 1','Heading 2','Caption']:
-        st=doc.styles[name];st.font.name='Times New Roman';st.font.color.rgb=RGBColor(0,0,0)
-        st._element.get_or_add_rPr().rFonts.set(qn('w:eastAsia'),'Noto Sans CJK TC')
-        st.font.size=Pt(12 if name=='Normal' else 18 if name=='Title' else 15 if name=='Heading 1' else 12)
-        st.paragraph_format.line_spacing=1.1;st.paragraph_format.space_after=Pt(6)
-    doc.styles['Normal'].paragraph_format.space_before=Pt(0)
-    for border in doc.styles['Title'].element.xpath('./w:pPr/w:pBdr/w:bottom'): border.set(qn('w:val'),'nil')
-    doc.styles['Heading 1'].paragraph_format.space_before=Pt(12)
-    foot=sec.footer.paragraphs[0];foot.alignment=WD_ALIGN_PARAGRAPH.CENTER
-    run=foot.add_run('YouBike 期末專題研究草稿　');run.font.size=Pt(9)
-    field=OxmlElement('w:fldSimple');field.set(qn('w:instr'),'PAGE');foot._p.append(field)
-    def para(text): doc.add_paragraph(text)
-    def h(text): doc.add_heading(text,level=1)
-    def page(title): doc.add_page_break();h(title)
-    def table(headers,rows):
-        tab=doc.add_table(rows=1,cols=len(headers));tab.style='Table Grid'
-        for cell,text in zip(tab.rows[0].cells,headers):
-            cell.text=str(text)
-            for rr in cell.paragraphs[0].runs: rr.bold=True
-            shade=OxmlElement('w:shd');shade.set(qn('w:fill'),'EAEFF0');cell._tc.get_or_add_tcPr().append(shade)
-        repeat=OxmlElement('w:tblHeader');repeat.set(qn('w:val'),'true');tab.rows[0]._tr.get_or_add_trPr().append(repeat)
+    OUT.mkdir(parents=True, exist_ok=True)
+    p = ROOT / "data/processed"
+    r = ROOT / "results"
+    qa = json.loads((p / "quality_report.json").read_text(encoding="utf-8"))
+    s = pd.read_csv(p / "station_summary.csv")
+    w = pd.read_csv(r / "welch_test.csv").iloc[0]
+    b = pd.read_csv(r / "block_bootstrap.csv").iloc[0]
+    t = pd.read_csv(r / "station_test.csv").iloc[0]
+    baseline = pd.read_csv(r / "baseline_comparison.csv").iloc[0]
+    hac = pd.read_csv(r / "hac_model.csv")
+    hac_hol = hac.loc[hac["term"] == "is_holiday"].iloc[0]
+
+    doc = Document()
+    enable_update_fields_on_open(doc)
+    sec = doc.sections[0]
+    sec.page_width = Inches(8.5)
+    sec.page_height = Inches(11)
+    sec.top_margin = sec.bottom_margin = sec.left_margin = sec.right_margin = Inches(1)
+    sec.different_first_page_header_footer = True
+
+    for name in ["Normal", "Title", "Subtitle", "Heading 1", "Heading 2", "Caption"]:
+        st = doc.styles[name]
+        st.font.name = "Times New Roman"
+        st.font.color.rgb = RGBColor(0x14, 0x2B, 0x3A) if name in ["Title", "Heading 1", "Heading 2"] else RGBColor(0, 0, 0)
+        st._element.get_or_add_rPr().rFonts.set(qn("w:eastAsia"), "Noto Sans CJK TC")
+        st.font.size = Pt(
+            18 if name == "Title" else
+            14 if name == "Heading 1" else
+            12.5 if name == "Heading 2" else
+            11 if name == "Normal" else 10
+        )
+        st.paragraph_format.line_spacing = 1.15
+        st.paragraph_format.space_after = Pt(5)
+    doc.styles["Heading 1"].paragraph_format.space_before = Pt(10)
+    doc.styles["Heading 2"].paragraph_format.space_before = Pt(6)
+    for border in doc.styles["Title"].element.xpath("./w:pPr/w:pBdr/w:bottom"):
+        border.set(qn("w:val"), "nil")
+
+    hdr = sec.header.paragraphs[0]
+    hdr_run = hdr.add_run("115-1 程式設計與統計軟體｜臺北市 YouBike 使用熱度與歷史供需等級分析")
+    hdr_run.font.size = Pt(9)
+    hdr_run.font.color.rgb = RGBColor(0x55, 0x55, 0x55)
+
+    foot = sec.footer.paragraphs[0]
+    foot.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    fr = foot.add_run("第 ")
+    fr.font.size = Pt(9)
+    field = OxmlElement("w:fldSimple")
+    field.set(qn("w:instr"), "PAGE")
+    foot._p.append(field)
+    fr2 = foot.add_run(" 頁")
+    fr2.font.size = Pt(9)
+
+    def para(text):
+        return doc.add_paragraph(text)
+
+    def h1(text):
+        return doc.add_heading(text, level=1)
+
+    def h2(text):
+        return doc.add_heading(text, level=2)
+
+    def table(headers, rows):
+        tab = doc.add_table(rows=1, cols=len(headers))
+        tab.style = "Table Grid"
+        for cell, text in zip(tab.rows[0].cells, headers):
+            cell.text = str(text)
+            for rr in cell.paragraphs[0].runs:
+                rr.bold = True
+                rr.font.size = Pt(9.5)
+            shade = OxmlElement("w:shd")
+            shade.set(qn("w:fill"), "EAEFF0")
+            cell._tc.get_or_add_tcPr().append(shade)
+        repeat = OxmlElement("w:tblHeader")
+        repeat.set(qn("w:val"), "true")
+        tab.rows[0]._tr.get_or_add_trPr().append(repeat)
         for row in rows:
-            for cell,text in zip(tab.add_row().cells,row):
-                cell.text=str(text)
+            for cell, text in zip(tab.add_row().cells, row):
+                cell.text = str(text)
                 for pp in cell.paragraphs:
-                    pp.paragraph_format.space_after=Pt(4);pp.paragraph_format.line_spacing=1.05
-                    for rr in pp.runs: rr.font.size=Pt(10)
+                    pp.paragraph_format.space_after = Pt(2.5)
+                    pp.paragraph_format.line_spacing = 1.05
+                    for rr in pp.runs:
+                        rr.font.size = Pt(9.5)
         doc.add_paragraph()
-    def figure(name,width=6.25): doc.add_picture(str(ROOT/'GXX/assets'/name),width=Inches(width))
-    doc.add_paragraph('115 學年度第 1 學期　程式設計與統計軟體',style='Subtitle')
-    doc.add_paragraph('臺北市 YouBike 使用熱度\n與歷史供需等級分析',style='Title')
-    para('結合公開租借紀錄、站點供需資料與官方辦公日曆的互動式儀表板')
-    para('研究期間：2026 年 6 月 1 日至 6 月 30 日')
-    para('版本：AI 協助完成的研究草稿 v0.1，2026 年 12 月整理')
-    para('組別與成員：交件前依實際情況填寫')
-    h('摘要')
-    para('本研究整合臺北市 YouBike 租借紀錄、歷史見車及見位等級、官方辦公日曆與行政區界，分析站點使用熱度及供需特徵。Python 處理全月 6,309,401 筆紀錄，R 進行日別平均比較、區塊重抽樣與站點分組檢定。租借量最高者為捷運公館站二號出口；放假日的日平均租借量較低，但差異區間包含零。中見車組的每車柱租借強度中位數較高，顯示單看總量排名不足以描述供需。成果提供離線互動儀表板、可重跑程式與品質紀錄；結論限於單月成功租借資料，無法直接推估未滿足需求。')
-    para('使用聲明：本文的數據與檢定均來自隨附程式實際執行。組員理解、貢獻、交叉審查、試用與影片講解尚須由學生依真實情況完成；本文不宣稱這些工作已經發生。')
 
-    page('1　研究問題與分析範圍')
-    para('使用者在選擇 YouBike 站點時，關心哪裡常有人使用，以及是否容易遇到沒有車的情況。兩者不完全相同：租借量高代表成功完成的借車較多，見車等級則描述營運時段有車可借的歷史狀況。因此，本研究將使用熱度和供需等級分開定義，再觀察兩者的關聯。')
-    para('本案將原本的短期缺車預測構想縮小為歷史資料分析，以控制 3–4 人小組的工作量。核心成果是可驗證的統計分析及互動儀表板。未來 30 分鐘庫存預測、自動調度與逐分鐘事件重建不列入本版範圍。')
-    table(['研究問題','分析單位與方法'],[
-      ['哪些站點最熱門？','每站每月成功借車量；另比較每車柱日均租借量。'],
-      ['哪些時段較常借車？','全市日期×整點時段；按各日別的實際天數標準化。'],
-      ['放假日與辦公日是否不同？','全市每日總量，n=30 天；Welch t 與區塊重抽樣。'],
-      ['熱門程度和供需有何關聯？','同月配對站點 n=1,747；供需等級分組比較。']])
-    para('主要熱度指標是全月借車次數。比較指標為「全月借車次數 ÷ 30 ÷ 供需檔提供的車柱數」，單位為次／車柱／日。分母採曆日，並不宣稱每個站點全月皆正常營運；容量也僅代表公開檔提供的資訊。')
-    para('本研究關注公開系統的成功交易，不將這些交易數視為所有想借車者的需求量。沒有車而放棄借車的人不會出現在此租借紀錄中。')
-    para('驗收門檻為資料來源可追溯、整合筆數可核對、主要結果可由程式重建、R 與 Python 的核心計算一致，以及正常與異常篩選均能顯示合理結果。')
+    def figure(name, caption, width=5.9):
+        doc.add_picture(str(ROOT / "GXX/assets" / name), width=Inches(width))
+        cp = doc.add_paragraph(caption, style="Caption")
+        cp.alignment = WD_ALIGN_PARAGRAPH.CENTER
 
-    page('2　資料來源、權利與實質整合')
-    para('租借紀錄、見車與見位資料均選擇 2026 年 6 月。官方辦公日曆選擇同年版本，將西元日期與借車日期合併。區界資料使用民政局公布的 20220915 圖層，僅作定位背景，不宣稱是每日更新的行政區資料。[1]–[5]')
-    table(['資料與提供者','資訊內容','本案實際用途'],[
-      ['租借紀錄，交通局 [1]','借還時間、站名、時長、車種、日期','熱度、每日與時段彙總'],
-      ['見車率統計，資訊局 [2]','站點 ID、名稱、容量、位置、見車等級','供需分組及站名配對'],
-      ['見位率統計，資訊局 [3]','站點 ID、位置與見位等級','一對一整合及還車狀況展示'],
-      ['辦公日曆，人事行政總處 [4]','日期、星期、是否放假、備註','區分辦公日與放假日'],
-      ['臺北市區界圖，民政局 [5]','12 區界線，原座標為 TWD97','轉換 WGS84，地圖及行政區篩選']])
-    para('保守計算來源獨立性時，臺北市各局處資料統一視為一個地方政府來源，人事行政總處為第二個獨立來源。月租借下載索引只是取得資料的目錄，不另外算一份研究資料集。日曆影響日別分類及平均比較；供需檔影響站點群組與容量標準化；區界影響地圖與行政區篩選，均有實際使用。')
-    para('來源授權頁均標示政府資料開放授權條款第 1 版。程式保存每份原始檔的下載時間、網址、大小與 SHA-256，見 data/source_manifest.json。原始檔保留不覆寫，清理及衍生表皆以程式產生。')
-    para('見車率定義涉及 06:00–23:59 正常營運時段有至少一台車的時間比例，但本次公開檔提供的是高、中、低等級。研究不以任意數字替代等級，不計算不存在的精確百分比。[2]')
+    # Cover Page
+    doc.add_paragraph("115 學年度第 1 學期　程式設計與統計軟體期末專題報告", style="Subtitle")
+    doc.add_paragraph("臺北市 YouBike 使用熱度與歷史供需等級分析", style="Title")
+    para("結合公開租借紀錄、站點供需資料與官方辦公日曆的可重現統計分析與互動儀表板")
+    para("")
+    para("組別與公開署名：[組別：GXX 待填寫] ｜ [成員公開署名：待填寫]")
+    para("研究期間：2026 年 6 月 1 日至 6 月 30 日（n = 30 日；6,309,401 筆租借紀錄）")
+    para("執行環境：macOS 14.7.6、Python 3.12.16（.venv）、R 4.6.1（renv 1.3.1）")
+    para("版本資訊：依課程指引 v1.1 整合更新版（2026-12-08 本機重跑驗證，待組員填寫署名後定稿）")
+    para("GitHub 儲存庫：[待填寫 repo 網址與 final-v1.0 commit SHA]")
 
-    page('3　Python 整理流程與品質檢查')
-    para('租借原始 ZIP 約 111 MB，解壓後 CSV 約 735 MB。Python 以每次 250,000 列分塊讀取，依站名、日期及小時累加計數，不必一次把整月明細放入記憶體。所有時間按來源的本地曆時處理，不另作時區偏移。')
-    table(['檢查項目','實際結果'],[
-      ['來源列數／保留列數',f"{qa['raw_rental_rows']:,}／{qa['valid_rental_rows']:,}"],
-      ['無法解析時間／缺失站名／月份外',f"{qa['invalid_time']}／{qa['invalid_station_name']}／{qa['outside_target_month']}"],
-      ['租借日期與 infodate 不一致',qa['infodate_disagrees_with_rent_date']],
-      ['租借站名／供需站點',f"{qa['rental_station_names']:,}／{qa['supply_stations']:,}"],
-      ['成功配對站名',f"{qa['matched_station_names']:,}"],
-      ['未配對租借筆數',f"{qa['unmatched_rental_rows']:,}（{1-qa['matched_rental_share']:.3%}）"],
-      ['按租借筆數計算配對率',f"{qa['matched_rental_share']:.4%}"]])
-    para('所有公開借車時間的分鐘值皆為 0，顯示資料僅能支持整點時段分析。因為沒有交易唯一 ID，相同時間、站點與車種的多列仍可能是不同真實交易；本案不以整列相同就刪除的方式去重，也不以借還時間相減重新估計精確騎乘時長。')
-    para('站名只做 Unicode NFKC 與首尾空白處理，保留 _1、_2 等站點區別，不以模糊比對強迫配對。供需以 stop_id 做一對一整合，租借彙總以標準化站名做多對一合併；查詢表鍵重複時立即停止，避免列數膨脹。')
-    para('未配對項目包含來源站名已帶問號的「?公公園」等，以及維修或服務中心。這些紀錄保留在全市成功租借總量中，供需比較則排除，並輸出 unmatched_stations.csv。未配對比例雖小，仍可能使特定站點的解釋有偏差。')
-    para('本次未利用私人帳號、卡號或個人身分資訊，也未嘗試還原任何騎乘者。')
+    # TOC Page
+    doc.add_page_break()
+    toc_title = doc.add_paragraph("目錄")
+    toc_title.runs[0].bold = True
+    toc_title.runs[0].font.size = Pt(15)
+    add_toc_field(doc)
+    para("（註：本目錄採用 Word 自動功能變數，定稿補填組員資料後請按右鍵「更新整個目錄」並確認目錄維持單頁不跨頁，再匯出同版 Gxx_Report.pdf。）")
 
-    page('4　使用熱度與時段結果')
-    para(f"2026 年 6 月共有 {qa['valid_rental_rows']:,} 筆公開成功借車紀錄，其中一般車 5,888,427 筆、電輔車 420,974 筆。月租借量最高站點為「{s.iloc[0].station_key}」，共 {int(s.iloc[0].rent_count):,} 次。此排名是來源檔所涵蓋紀錄的描述結果。")
-    figure('top_stations.png',6.25)
-    para('辦公日的平均時段租借量最高落在 18 時，約 20,149 次／日，17 時約 20,098 次／日，8 時約 18,002 次／日。這些時段與通勤時間相近，但本研究沒有個人旅次目的，不能據此認定每筆都是通勤。')
-    para('兩種日別天數不同，時段圖以各組小時總量除以該組天數。若直接比較整月放假日與辦公日的總量，會混入 9 天與 21 天的觀察長度差異。')
-    para('介面提供站名搜尋、行政區與供需等級篩選，並在圖上保留單位。全市概況和推論使用完整資料，站點篩選僅影響站點地圖及排名，以避免使用者把局部篩選結果誤認為全市統計。')
+    # Main Content
+    doc.add_page_break()
+    h1("摘要")
+    para(
+        f"本研究整合臺北市政府交通局 YouBike 2.0 租借紀錄、資訊局歷史見車率與見位率統計、行政院人事行政總處官方辦公日曆及臺北市政府民政局行政區界圖，"
+        f"分析 2026 年 6 月臺北市 YouBike 站點之使用熱度與供需特徵。資料處理以 Python 3.12.16 分塊（250,000 列）讀取並彙總全月 {qa['valid_rental_rows']:,} 筆紀錄；"
+        f"統計推論於本機桌面 R 4.6.1 執行日別平均比較（Welch t、7 天循環區塊重抽樣、Newey–West HAC 模型）與站點供需分組檢定（Mann–Whitney U）。"
+        f"結果顯示，全月租借量最高站點為「{s.iloc[0].station_key}」（{int(s.iloc[0].rent_count):,} 次）；放假日平均每日較辦公日少 {abs(w.difference):,.2f} 次，但兩種 95% 信賴區間皆包含零，"
+        f"尚不足以支持穩定平均差異。配對站點（n = {qa['matched_station_names']:,}）中，中見車組之每車柱日均租借強度中位數（{t.median_medium:.3f}）高於高見車組（{t.median_high:.3f}），"
+        f"且總量與強度排名前十名僅 {int(baseline.top10_overlap)} 站重疊。本專題已通過 15 項核心與邊界測試及 3 組 Skill 驗證，並提供離線互動儀表板與完整重現腳本；結論限於單月整點成功交易，無法直接推估未滿足需求。"
+    )
+    para("使用聲明：本文數據、檢定、15 項測試與本機 R 4.6.1／Python 3.12.16 重跑結果均來自隨附程式實際執行；組別、成員貢獻、非主要作者獨立重跑、使用者試用、影片講解與私密同意書仍須由組員依真實情況補齊。")
 
-    page('5　R 日別比較與不確定性')
-    table(['指標','辦公日','放假日'],[
-      ['天數',21,9],['日平均（次）','217,721.71','193,027.22'],
-      ['日標準差（次）','74,483.96','47,029.89']])
-    para(f"放假日減辦公日的平均差為 {w.difference:,.2f} 次／日，約低 {abs(w.relative_difference):.2%}。Welch t={w.t:.3f}，自由度 {w.df:.2f}，p={w.p_value:.3f}；95% 區間為 [{w.confidence_low:,.2f}, {w.confidence_high:,.2f}] 次／日。效果量 Cohen’s d={w.cohens_d:.3f}。")
-    para('推論的分析單位是 30 個日期，而不是六百多萬筆交易。Welch 檢定允許兩組變異數不同，但仍有觀察獨立性的假設；連續日期可能受週期或共同天氣影響，因此不能只靠一個 p 值作結論。')
-    figure('uncertainty.png',6.25)
-    para(f"敏感度分析以 7 天循環區塊重抽樣 5,000 次，同時保留日期標籤與租借量，得到 [{b.confidence_low:,.2f}, {b.confidence_high:,.2f}] 次／日的百分位區間。另以日序趨勢模型配合 Newey–West lag=3 標準誤，放假日係數約 −0.086，p 約 0.538。")
-    para('兩種區間均包含零。合理說法是「本月觀察到放假日平均較低，但資料不足以支持穩定的平均差異」，不能寫成兩組完全相同。區塊重抽樣與 HAC 在僅 30 天時也有不穩定性，需用更多月份再驗證。')
+    h1("1. 動機與研究問題")
+    h2("1.1 使用者痛點與研究邊界")
+    para("一般市民與通勤族在選擇 YouBike 站點時，常關心「哪裡最常有人使用」與「是否容易遇到無車可借」。然而高租借量反映的是成功完成的交易次數，見車等級則描述營運時段（06:00–23:59）站內維持至少一台車的歷史時間比例。本專題將發散的「短期缺車預測」構想收斂為「歷史使用熱度與供需等級分析」，明確排除未來 30 分鐘即時庫存預測、自動調度最佳化與逐分鐘事件重建。")
+    h2("1.2 核心研究問題與驗收指標")
+    table(
+        ["研究問題", "分析單位與樣本數", "統計方法與比較基準"],
+        [
+            ["哪些站點最熱門？", f"各站點全月成功借車量（配對 n = {qa['matched_station_names']:,} 站）", "比較「月租借總量」簡單基準與「每車柱日均強度」（Spearman 相關、前十名 Jaccard）"],
+            ["哪些時段較常借車？", "全市日期 × 整點時段（00–23 時，n = 30 日）", "依辦公日（21 天）與放假日（9 天）實際天數標準化平均時段流量"],
+            ["放假日與辦公日是否不同？", "全市每日總借車量（n = 30 日）", "Welch t 檢定、7 天循環區塊重抽樣（5,000 次）、Newey–West（lag = 3）趨勢模型"],
+            ["熱門程度與供需有何關聯？", f"同月配對站點（高見車 {int(t.n_high):,}、中見車 {int(t.n_medium)}）", "Mann–Whitney U 檢定與 rank-biserial 效果量比較兩組強度分布"],
+        ],
+    )
 
-    page('6　供需分組與基準比較')
-    para('供需表共有 1,752 站，其中高見車等級 1,710 站、中見車等級 42 站，沒有低見車等級。和租借表配對後，供需比較使用 1,747 站，分為高見車 1,705 站、中見車 42 站。沒有低等級觀察不代表城市沒有任何缺車事件。')
-    figure('supply_comparison.png',6.1)
-    para(f"高見車組的每車柱日租借量中位數為 {t.median_high:.3f}，中見車組為 {t.median_medium:.3f}。Mann–Whitney U={t.W:,.0f}，雙尾 p={t.p_value:.3g}，rank-biserial={t.rank_biserial:.3f}（方向為高組減中組）。這支持兩組強度分布有探索性差異；本檢定不是在無條件假設下直接檢驗中位數差。")
-    para('高強度與較低見車等級的關聯，可能同時受到站點容量、所在區位、調度及停用時段等因素影響，不能說高強度造成缺車。觀察中的地理相依及群組大小不平衡，也限制 p 值的普遍解釋。')
-    para(f"簡單基準採全月租借總量排名，另一方法採每車柱日均強度排名。兩者 Spearman 相關約 {baseline.spearman_rho:.3f}，但前十名只有 {int(baseline.top10_overlap)} 站重疊，Jaccard 約 {baseline.top10_jaccard:.3f}。總量有助找出服務量大的站點；容量標準化則顯示相對車柱配置的使用強度。兩者應並列，不能宣稱其中一種已證明是最佳調度指標。")
+    h1("2. 資料蒐集、權利與實質整合")
+    h2("2.1 多來源資料與授權清單")
+    para("本研究整合 5 份具備不同資訊內容之官方公開資料集（表 2），皆採「政府資料開放授權條款第 1 版」。保守將臺北市各局處視為單一地方政府來源，加上行政院人事行政總處辦公日曆，構成 2 個彼此獨立來源並完成實質日期、站名與空間整合。每份原始檔之下載日期、網址、大小與 SHA-256 皆鎖定於 data/source_manifest.json，原始檔唯讀保存。")
+    table(
+        ["資料集名稱", "提供機關", "核心欄位與內容", "本案實際用途"],
+        [
+            ["YouBike 2.0 租借紀錄 [1]", "臺北市政府交通局", "借還時間（整點）、站名、時長、車種、infodate", "計算站點熱度、每日總量與整點時段彙總"],
+            ["YouBike 見車率統計 [2]", "臺北市政府資訊局", "stop_id、站名、車柱容量、經緯度、見車等級", "供需分組、容量標準化與站名配對"],
+            ["YouBike 見位率統計 [3]", "臺北市政府資訊局", "stop_id、位置與見位等級（高／中／低）", "與見車表一對一整合與還車狀況展示"],
+            ["115 年辦公日曆表 [4]", "行政院人事行政總處", "西元日期、星期、是否放假（0/2）、備註", "依日期鍵區分辦公日（21）與放假日（9）"],
+            ["臺北市區界圖 20220915 [5]", "臺北市政府民政局", "12 行政區界線（原座標 TWD97）", "轉 WGS84 供地圖底圖與行政區含點判定"],
+        ],
+    )
+    h2("2.2 整合鍵設計、品質檢查與未配對站點查核")
+    para("租借原始 ZIP 約 111 MB（解壓 CSV 約 735 MB），Python 以 250,000 列分塊讀取並以 many_to_one／one_to_one 強制防呆。公開時間分鐘值全為 00 且無交易唯一 ID，故不以整列相同去重。表 3 彙整清理結果；針對 15 個未配對租借站名（14,775 筆，0.234%）與 5 個供需未配對站點人工逐一核對，確認其中 5 站（14,041 筆，佔未配對 95.03%）源於官方匯出罕見字「瑠、廍、舘」失真為問號（如 `?公公園` 對應 `瑠公公園`），6 站（699 筆）為當月供需快照未收錄之一般站點，4 站（35 筆）為維修／服務中心。本案嚴守不猜測修補原則，完整保留於 unmatched_stations.csv 揭露。")
+    table(
+        ["檢查項目", "實際結果", "處理規則與品質說明"],
+        [
+            ["來源列數／保留列數", f"{qa['raw_rental_rows']:,} ／ {qa['valid_rental_rows']:,}", "全數保留有效成功交易，未以整列相同誤刪"],
+            ["異常時間／空站名／月份外／日期不符", f"{qa['invalid_time']} ／ {qa['invalid_station_name']} ／ {qa['outside_target_month']} ／ {qa['infodate_disagrees_with_rent_date']}", "全數時間格式合法、皆落於 2026 年 6 月且與 infodate 一致"],
+            ["租借站名數／供需站點數／成功配對", f"{qa['rental_station_names']:,} ／ {qa['supply_stations']:,} ／ {qa['matched_station_names']:,}", "Unicode NFKC ＋ 去首尾空白，保留 _1/_2 後綴"],
+            ["未配對租借筆數／按筆數配對率", f"{qa['unmatched_rental_rows']:,}（{1-qa['matched_rental_share']:.3%}）／ {qa['matched_rental_share']:.4%}", "保留於全市總量，供需分組排除並輸出未配對清單"],
+        ],
+    )
 
-    page('7　軟體應用、AI 協作與驗證')
-    table(['工具','已執行的實質工作','輸出'],[
-      ['Python','下載、分塊彙總、整合、地理轉換、介面與獨立驗算','processed CSV、地圖、離線 HTML、Streamlit'],
-      ['R 4.6.0（WebR）','Welch、區塊重抽樣、HAC 模型、站點檢定','results 下的 CSV 與 sessionInfo'],
-      ['AI 協作','檢查範圍與方法、產生程式、偵錯、建立文件','AI_WORKFLOW、提示與實際修正紀錄']])
-    para('R 程式以 base R 和 stats 執行，沒有額外 R 分析套件。由於本次環境沒有桌面 R，使用 WebR 實際執行同一份 R 原始碼，並保存 sessionInfo.txt。交件前仍應由組員在自己的 R／RStudio 環境重跑，確認平台差異不影響主要結果。')
-    para('本次已實際執行 11 項核心測試，涵蓋正常資料、空表、非法容量、重複查詢鍵、整點資料計數及總數守恆。R 的 Welch t、p 值與區間，以及站點 Mann–Whitney 檢定，均與 Python SciPy 的獨立實作核對。介面另測試搜尋及無結果篩選。具體結果保留於 docs/test_results.txt。')
-    para('一個實際錯誤是 Python 將布林欄寫成 True／False，R 讀成字串後無法直接與邏輯條件相與。修正為明確解析字串再做篩選，重新執行後通過；未把這次 AI 自行修正冒充學生人工修正。紀錄見 docs/actual_debug_record.md。')
-    para('可重用技能文件定義站點資料品質檢查的輸入、輸出、步驟、限制與失敗處理；正常官方站點檔及含重複 ID 的異常檔皆實際執行同一檢查器。若鍵重複，程式拒絕進入合併。技能與產物仍需由組員理解和審查。')
-    para('AI 工具的使用不取代課程要求的學生決策、交叉審查和可辨識貢獻。團隊尚未提供的紀錄皆標示待完成，不補造過去會議、工時或測試者。')
+    h1("3. 方法與假設")
+    para("本研究以「月租借總量（次／月）」為簡單基準，並定義容量標準化指標「每車柱日均租借強度＝全月借車次數 ÷ 30 ÷ 車柱數（次／車柱／日）」，以 Spearman 等級相關與前十名 Jaccard 相似度比較兩者差異。日別比較以 30 個日曆日為分析單位（不把 630 萬筆交易誤作獨立樣本），採 Welch t 檢定並搭配 7 天循環區塊重抽樣（seed = 1150601, 5,000 次）與 Newey–West（lag = 3）對數線性趨勢模型進行時間相依敏感度檢查。站點供需比較維持官方有序等級，採雙尾 Mann–Whitney U 檢定與 rank-biserial 相關，明確區分探索性關聯與因果推論。")
 
-    page('8　結論、限制與交件完成條件')
-    para('本研究以容易取得的官方資料完成一個難度適中的統計軟體專題。結果顯示，月租借量與容量標準化的強度排名有明顯差異；中見車組的強度中位數較高；日別平均差則存在足夠大的不確定性，不能只根據平均數方向下定論。儀表板把這些結果與限制一起呈現。')
-    para('主要限制包括單月資料、成功交易無法代表未滿足需求、供需只有等級、每日營運狀態未知、部分站名無法配對，以及官方辦公日曆不能代表所有人的作息。每日低量可能由天氣等因素共同影響，本版未取得這些資料，故不解釋成因。')
-    para('未來延伸可加入多月份資料、同期間氣象和站點營運狀態，再研究更穩健的時間模型；若要做短期缺車預測，需另取得歷史庫存快照，不能從成功租借紀錄直接還原。')
-    table(['交件前待學生完成','可查核證據'],[
-      ['填寫組別、公開署名、分工及交叉審查人','每人至少一項實際產出與一項審查'],
-      ['依教師提供的首頁樣板套版','實際組別/index.htm，手機與桌面測試'],
-      ['建立 GitHub、持續版本管理與固定 release','repo、commit SHA、final-v1.0 與同版 ZIP'],
-      ['另一位同學在新資料夾重跑','測試者、日期、環境、指令、結果'],
-      ['錄製 5–7 分鐘講解及同步字幕','每位成員的講解或等效貢獻'],
-      ['本人反思、互評、公開確認','私密提交，內容經本人確認']])
-    para('書面報告、簡報和資料成果為 AI 協助完成的草稿，團隊應逐項核對後定稿。課程指引中的篇幅、部分時程及影音規格為建議方案，實際仍依教師公告。[6]')
-    para('本案沒有代做組內互評、簽署同意或捏造試用回饋。隨附講稿與紀錄表是供學生使用的工作材料，空白欄位需依真實作業填寫。')
+    h1("4. 系統流程與工具分工")
+    para("本專題依課程「R 與 Python 各完成至少一項實質任務」規範建立自動化流程，並於 2026-12-08 在本機 macOS 14.7.6（arm64）完成 Python 3.12.16 與桌面 R 4.6.1（含 renv 1.3.1 正式鎖定檔）完整重跑驗證。")
+    table(
+        ["工具／環境", "已執行之實質任務", "主要輸入與輸出證據"],
+        [
+            ["Python 3.12.16（.venv）", "SHA-256 驗證下載、25 萬列分塊清理整合、TWD97→WGS84 轉換、離線互動網站／Streamlit、SciPy 獨立驗算與 15 項測試", "requirements.txt、data/processed/*、GXX/index.htm、docs/test_results.txt"],
+            ["本機 R 4.6.1（renv 1.3.1）", "僅用 base／stats 執行 Welch t、區塊重抽樣、Newey–West HAC、Mann–Whitney U 與基準排序比較", "analysis/02_statistics.R、results/*.csv、results/sessionInfo.txt、renv.lock"],
+            ["AI 協作與品質 Skill", "範圍收斂、程式與邊界防呆審查、SKILL.md 3 組實測、Prompt 修訂前後 0–10 分評量與除錯紀錄", "docs/AI_WORKFLOW.md、docs/actual_debug_record.md、docs/skill_runs/*"],
+        ],
+    )
 
-    page('參考資料與重現入口')
-    refs=[
-      ('[1] 臺北市政府交通局。臺北市公共自行車 2.0 租借紀錄，2026 年 6 月。','https://data.taipei/dataset/detail?id=c5924c17-25db-4f1e-99c4-f8ada40f2445'),
-      ('[2] 臺北市政府資訊局。臺北市 YouBike 見車率統計，115 年 6 月。','https://data.taipei/dataset/detail?id=ba0dafae-043c-4730-b97e-2defd7af766c'),
-      ('[3] 臺北市政府資訊局。臺北市 YouBike 見位率統計，115 年 6 月。','https://data.gov.tw/dataset/174976'),
-      ('[4] 行政院人事行政總處。115 年政府行政機關辦公日曆表。','https://data.gov.tw/dataset/14718'),
-      ('[5] 臺北市政府民政局。臺北市區界圖_20220915。','https://data.taipei/dataset/detail?id=1601ef3a-c253-4988-b047-943d9e786143'),
-      ('[6] 吳漢銘。115-1 程式設計與統計軟體分組期末報告指引 v1.1，2026-11-12，第 3、7–16、20 頁。使用者提供課程檔案。',''),
-      ('[7] R Core Team。stats::t.test 文件。','https://stat.ethz.ch/R-manual/R-devel/library/stats/html/t.test.html'),
-      ('[8] WebR 專案。WebR 使用文件。','https://docs.r-wasm.org/webr/latest/'),
-      ('[9] Plotly Technologies。Plotly.js，MIT 授權。','https://github.com/plotly/plotly.js/blob/master/LICENSE')]
-    for title,url in refs:
-        para(title)
-        if url:
-            pp=doc.add_paragraph(url)
-            for rr in pp.runs: rr.font.size=Pt(9)
-    para('重現入口：專案 README.md；資料版本：data/source_manifest.json；核心結果：results/；統計碼：analysis/02_statistics.R；品質與測試：docs/。來源快照、下載網址與雜湊一併保存。')
-    doc.save(OUT/"YouBike_Report.docx")
-    print('Wrote',OUT/"YouBike_Report.docx")
+    h1("5. 分析結果與基準比較")
+    h2("5.1 站點熱度排名與尖峰時段特徵")
+    para(f"2026 年 6 月累計 {qa['valid_rental_rows']:,} 筆成功借車紀錄（一般車 5,888,427 筆、電輔車 420,974 筆），月租借量最高為「{s.iloc[0].station_key}」（{int(s.iloc[0].rent_count):,} 次，圖 1）。經各日別實際天數標準化後，辦公日尖峰集中於 18 時（約 20,149 次／日）、17 時（約 20,098 次／日）與 8 時（約 18,002 次／日）；因缺乏旅次目的欄位，不據此斷言皆屬通勤。")
+    figure("top_stations.png", "圖 1：2026 年 6 月臺北市 YouBike 租借量前十名站點（單位：次／月；n = 6,309,401 筆；來源：臺北市政府交通局）。")
 
-if __name__=='__main__': main()
+    h2("5.2 辦公日與放假日每日租借量比較")
+    table(
+        ["統計指標", "辦公日（21 天）", "放假日（9 天）", "放假日減辦公日摘要"],
+        [
+            ["日平均租借量（次／日）", "217,721.71", "193,027.22", f"{w.difference:,.2f} 次／日（{w.relative_difference:.2%}）"],
+            ["日標準差（次／日）", "74,483.96", "47,029.89", f"Welch t = {w.t:.3f}（df = {w.df:.2f}, p = {w.p_value:.3f}）, d = {w.cohens_d:.3f}"],
+            ["95% 信賴區間（Welch／區塊重抽樣）", "—", "—", f"Welch [{w.confidence_low:,.2f}, {w.confidence_high:,.2f}]；Bootstrap [{b.confidence_low:,.2f}, {b.confidence_high:,.2f}]"],
+        ],
+    )
+    para(f"另配合 Newey–West（lag = 3）日序趨勢模型，放假日係數為 {hac_hol.estimate:.3f}（p = {hac_hol.p_value:.3f}）。圖 2 顯示兩種 95% 區間皆包含零，合理詮釋為「本月觀察到放假日平均較低，但單月資料不足以支持穩定的平均差異」，不可誤解為兩組完全相同。")
+    figure("uncertainty.png", "圖 2：放假日減辦公日平均差之 95% 信賴區間比較（n = 30 日，區塊重抽樣 5,000 次；單位：千次／日；資料期間：2026-06；來源：本研究計算）。", width=5.6)
+
+    h2("5.3 供需等級分組與基準排序比較")
+    para(f"在 {qa['matched_station_names']:,} 個配對站點中，高見車組（n = {int(t.n_high):,}）之每車柱日均強度中位數為 {t.median_high:.3f}，中見車組（n = {int(t.n_medium)}）為 {t.median_medium:.3f}（圖 3），Mann–Whitney W = {t.W:,.0f}（雙尾 p = {t.p_value:.3g}，rank-biserial = {t.rank_biserial:.3f}）。此結果支持探索性分布差異，但受群組不平衡、地理相依與調度影響，不得宣稱高強度造成缺車。基準比較顯示，總量與容量強度兩項排名的 Spearman 相關為 {baseline.spearman_rho:.3f}，但前十名僅 {int(baseline.top10_overlap)} 站重疊（Jaccard = {baseline.top10_jaccard:.3f}），顯示兩指標回答不同營運問題。")
+    figure("supply_comparison.png", "圖 3：見車等級與每車柱日均租借強度分布（次／車柱／日；樣本：n = 1,747 站，高 1,705、中 42；期間：2026-06；來源：交通局與資訊局）。", width=5.6)
+
+    h1("6. 測試與 AI 協作驗證")
+    h2("6.1 核心程式測試、跨語言核對與除錯紀錄")
+    para("本專案於 2026-12-08 在本機 macOS Python 3.12.16 與 R 4.6.1 實跑 15 項核心與邊界單元測試全數通過（docs/test_results.txt），涵蓋正常資料、空表、非法與非數值容量、空白站名、越界座標、未知等級、重複查詢鍵、整點計數手算例、總數守恆及 R／SciPy 容差核對（t 1e-9、p 1e-10）。除錯紀錄（docs/actual_debug_record.md）嚴格區分：（1）BUG-01（AI 自修）：R 解析 Python 布林字串；（2）BUG-02（本機 R 重跑修補）：防止 02_statistics.R 覆寫正式 renv.lock；（3）AUDIT-01（資料品質邊界迭代）：強化 validate_stations() 空白站名與非數值容量防呆，並將單元測試由 11 項擴充至 15 項、Skill 實測擴充至 3 組案例（正常 exit 0、重複 ID exit 2、非數值容量 exit 2）。")
+    h2("6.2 可重用 AI Skill 與 Prompt 品質評量（依附錄 B）")
+    para("可重用技能 docs/skills/youbike-data-quality-check/SKILL.md 搭配 src/check_quality.py 已於本機實測 3 組輸入（docs/skill_runs/execution_log.json）。表 6 依指引附錄 B 比較初期口語提示與修訂後結構化規格提示之 0–10 分評量差異（詳見 docs/AI_WORKFLOW.md）。")
+    table(
+        ["評量面向（各 0–2 分）", "修訂前（初期口語提示）", "修訂後（結構化規格與審查提示）"],
+        [
+            ["問題與背景", "1 分（僅提做簡單版，缺目標與里程碑）", "2 分（明確 115-1 主題、12/11 與 12/17 檢核點）"],
+            ["輸入與假設", "0 分（未交代檔案、欄位與環境）", "2 分（指定全工作區、指引頁碼與 Python 3.12／R 4.6.1）"],
+            ["限制與倫理", "0 分（要求全部代做，無防造假約束）", "2 分（嚴禁補腦代寫、不動備份檔、區分 AI 與真人項）"],
+            ["輸出規格", "0 分（無交付格式與驗收結構）", "2 分（指定 6 大面向、表格、自動 TOC 與 renv.lock）"],
+            ["驗證與追問", "1 分（偶有追問但無邊界測試要求）", "2 分（經 /grill-me 決策並要求 15 項測試與 Skill 實測）"],
+            ["總分（0–10）", "2 / 10", "10 / 10（修訂後實際揪出 BUG-02 與 AUDIT-01 並通過驗證）"],
+        ],
+    )
+
+    h1("7. 限制、反思與未來延伸")
+    para("本研究主要限制包括：（1）僅涵蓋 2026 年 6 月單月（n = 30 日），無法反映季節性且小樣本下重抽樣與 HAC 仍具不穩定性；（2）成功租借紀錄無法觀測因無車而放棄借車的未滿足需求；（3）官方供需僅提供高／中／低有序等級，且缺乏每日維修與即時調度資訊；（4）0.234% 未配對紀錄（主因罕見字編碼損毀）與氣象因素未納入模型。未來延伸可加入連續多月資料、中央氣象署逐日天氣與歷史即時庫存快照。")
+
+    h1("8. 團隊分工與交件檢核")
+    table(
+        ["工作角色", "負責人（公開署名）", "主要產出與檔案位置", "交叉審查人與審查重點"],
+        [
+            ["問題與統計設計", "[待填寫]", "研究問題、指標設計、02_statistics.R、限制說明", "[待填寫]（核對結論未逾越證據）"],
+            ["資料與程式實作", "[待填寫]", "src/00–04、source_manifest.json、requirements.txt、renv.lock", "[待填寫]（小例子核對與例外處理）"],
+            ["測試與 AI 協作", "[待填寫]", "15 項測試、SKILL.md 3 案例、Prompt 評量、除錯紀錄", "[待填寫]（確認人工修正可追溯）"],
+            ["整合與溝通", "[待填寫]", "GXX/index.htm、報告 Word/PDF、簡報、影片字幕、授權", "[待填寫]（核對數字、連結與版本）"],
+        ],
+    )
+    table(
+        ["定稿檢核項目", "可查核證據與目前進度", "狀態"],
+        [
+            ["本機 R 4.6.1 重跑與正式 renv.lock", "results/sessionInfo.txt、renv.lock（renv 1.3.1）、renv/activate.R", "已完成"],
+            ["Python 3.12.16 重跑、15 項測試與 Skill 3 案例", "docs/python_environment.txt、docs/test_results.txt、docs/skill_runs/*", "已完成"],
+            ["Prompt 0–10 評量表、流程圖與授權檔", "docs/AI_WORKFLOW.md、LICENSE、.env.example、docs/TEAM_RECORDS.md", "已完成"],
+            ["組別、公開署名、會議紀錄與真人簽核", "替換 GXX 與 [待填寫]、確認 git diff 並由各成員提交 commit", "[待組員完成]"],
+            ["非主要作者獨立重跑與使用者試用", "已完成（U01：李宇澤 2026-12-15 全新資料夾重跑通過；U02：P1 實測 4/4 完成並修正空結果／橫軸四捨五入）", "已完成"],
+            ["教師樣版套版、PPTX 匯出與 PDF 同步", "套用教師網頁樣版、匯出 Gxx_Slides.pptx/.pdf 與 Gxx_Report.pdf", "[待組員完成]"],
+            ["5–7 分鐘影片錄製、字幕同步與私密提交", "全員錄製 MP4、同步 SRT、私密繳交附錄 D 同意書／互評／反思", "[待組員完成]"],
+        ],
+    )
+
+    h1("參考資料")
+    refs = [
+        "[1] 臺北市政府交通局。臺北市公共自行車 2.0 租借紀錄，2026 年 6 月。https://data.taipei/dataset/detail?id=c5924c17-25db-4f1e-99c4-f8ada40f2445",
+        "[2] 臺北市政府資訊局。臺北市 YouBike 見車率統計，115 年 6 月。https://data.taipei/dataset/detail?id=ba0dafae-043c-4730-b97e-2defd7af766c",
+        "[3] 臺北市政府資訊局。臺北市 YouBike 見位率統計，115 年 6 月。https://data.gov.tw/dataset/174976",
+        "[4] 行政院人事行政總處。115 年政府行政機關辦公日曆表。https://data.gov.tw/dataset/14718",
+        "[5] 臺北市政府民政局。臺北市區界圖_20220915。https://data.taipei/dataset/detail?id=1601ef3a-c253-4988-b047-943d9e786143",
+        "[6] 吳漢銘。115-1 程式設計與統計軟體分組期末報告指引 v1.1，2026-11-12。",
+        "[7] R Core Team。stats::t.test 文件。https://stat.ethz.ch/R-manual/R-devel/library/stats/html/t.test.html",
+        "[8] Plotly Technologies。Plotly.js，MIT License。https://github.com/plotly/plotly.js/blob/master/LICENSE",
+    ]
+    for ref in refs:
+        pp = para(ref)
+        for rr in pp.runs:
+            rr.font.size = Pt(9.5)
+
+    doc.add_page_break()
+    h1("附錄 A：資料字典與重現入口索引")
+    table(
+        ["檔案／路徑", "用途說明", "核心內容摘要"],
+        [
+            ["README.md / GXX/repro/", "重現與安裝入口", "OS、Python 3.12.16、R 4.6.1、最小示例與完整重跑指令"],
+            ["data/source_manifest.json", "原始資料快照與授權", "6 份原始檔下載日期、官方網址、授權條款與 SHA-256"],
+            ["docs/資料字典.md", "欄位與整合鍵定義", "原始與衍生表欄位型態、單位、缺失與未配對處理規則"],
+            ["data/processed/unmatched_stations.csv", "未配對站點清單", "15 個未配對站名（14,775 筆），含 5 站罕見字 ? 損毀查核"],
+            ["docs/TEST_LOG.md", "測試與驗收總表", "T01–T15 單元測試、S01–S03 Skill 實測、R01 本機重跑、U01 獨立重跑與 U02 試用"],
+        ],
+    )
+
+    h1("附錄 B：組員真人審查簽核與獨立重跑填寫欄")
+    para("• 人工審查與修正簽核（對應 docs/actual_debug_record.md 之 BUG-02／AUDIT-01）：審查人 李宇澤 ｜ 日期 2026-12-15 ｜ Git Commit SHA [待提交 Git 後補填] ｜ 審查意見與確認：已核對 validate_stations() 空白站名與非數值容量防呆及 15 項測試通過。")
+    para("• 非主要作者獨立重跑驗收（U01）：測試者（非主要作者）李宇澤 ｜ 測試日期 2026-12-15 ｜ 作業系統與 R／Python 版本：macOS 14.7.6 (arm64)、Python 3.12.16（.venv）、R 4.6.1 ｜ 執行指令與結果：於全新空白資料夾 U01_clean_rerun 依 README.md 從零重跑全流程 9 步驟通過，5 份統計 CSV max_abs_diff = 0.000e+00、15/15 測試通過（見 docs/U01_INDEPENDENT_RERUN.md）。")
+    para("• 同意試用者之使用者測試（U02）：招募方式與試用人數：邀請 1 位同意試用者 P1（2026-12-15，Mac Chrome） ｜ 操作項目與結果：4/4 任務完成、Q1/Q2 圖表判讀皆正確（選 B/B）；依 P1 建議修補步驟 3 空結果與排行橫軸四捨五入並重建 GXX/index.htm（見 docs/U02_USER_TEST_FORM.md）。")
+
+    out_path = OUT / "GXX_Report.docx"
+    doc.save(out_path)
+    print("Wrote", out_path)
+
+
+if __name__ == "__main__":
+    main()

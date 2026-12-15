@@ -2,7 +2,7 @@
   {
     "case": "normal",
     "command": [
-      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      ".venv/bin/python",
       "src/check_quality.py",
       "data/raw/bike_availability.csv",
       "--output",
@@ -16,7 +16,7 @@
   {
     "case": "duplicate_id",
     "command": [
-      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      ".venv/bin/python",
       "src/check_quality.py",
       "docs/skill_runs/duplicate_id_input.csv",
       "--output",
@@ -25,6 +25,20 @@
     "exit_code": 2,
     "expected_exit_code": 2,
     "stdout": "{\"status\": \"rejected\", \"error\": \"stations: duplicate station ID; stop before merging\", \"action\": \"Stop before merging. Correct the source or document the unresolved issue.\"}\n",
+    "passed": true
+  },
+  {
+    "case": "invalid_capacity",
+    "command": [
+      ".venv/bin/python",
+      "src/check_quality.py",
+      "docs/skill_runs/invalid_capacity_input.csv",
+      "--output",
+      "docs/skill_runs/invalid_capacity_result.json"
+    ],
+    "exit_code": 2,
+    "expected_exit_code": 2,
+    "stdout": "{\"status\": \"rejected\", \"error\": \"stations: capacity must be positive\", \"action\": \"Stop before merging. Correct the source or document the unresolved issue.\"}\n",
     "passed": true
   }
 ]

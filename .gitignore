@@ -4,6 +4,16 @@ __pycache__/
 .env
 *.part
 data/raw/rentals_*.zip
+data/processed/station_hourly.csv
 docs/private/
 *.mp4
 .DS_Store
+.Rhistory
+.RData
+.Rproj.user/
+renv/library/
+renv/local/
+renv/staging/
+*.pem
+*.key
+*credentials*
