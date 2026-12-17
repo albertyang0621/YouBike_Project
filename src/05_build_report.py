@@ -139,7 +139,7 @@ def main():
     doc.add_paragraph("臺北市 YouBike 使用熱度與歷史供需等級分析", style="Title")
     para("結合公開租借紀錄、站點供需資料與官方辦公日曆的可重現統計分析與互動儀表板")
     para("")
-    para("組別與公開署名：[組別：GXX 待填寫] ｜ [成員公開署名：待填寫]")
+    para("組別與公開署名：組別：G15 ｜ [成員公開署名：待填寫]")
     para("研究期間：2026 年 6 月 1 日至 6 月 30 日（n = 30 日；6,309,401 筆租借紀錄）")
     para("執行環境：macOS 14.7.6、Python 3.12.16（.venv）、R 4.6.1（renv 1.3.1）")
     para("版本資訊：依課程指引 v1.1 整合更新版（2026-12-08 本機重跑驗證，待組員填寫署名後定稿）")
@@ -276,7 +276,7 @@ def main():
             ["本機 R 4.6.1 重跑與正式 renv.lock", "results/sessionInfo.txt、renv.lock（renv 1.3.1）、renv/activate.R", "已完成"],
             ["Python 3.12.16 重跑、15 項測試與 Skill 3 案例", "docs/python_environment.txt、docs/test_results.txt、docs/skill_runs/*", "已完成"],
             ["Prompt 0–10 評量表、流程圖與授權檔", "docs/AI_WORKFLOW.md、LICENSE、.env.example、docs/TEAM_RECORDS.md", "已完成"],
-            ["組別、公開署名、會議紀錄與真人簽核", "替換 GXX 與 [待填寫]、確認 git diff 並由各成員提交 commit", "[待組員完成]"],
+            ["組別、公開署名、會議紀錄與真人簽核", "填入 [待填寫] 公開署名、確認 git diff 並由各成員提交 commit", "[待組員完成]"],
             ["非主要作者獨立重跑與使用者試用", "已完成（U01：李宇澤 2026-12-15 全新資料夾重跑通過；U02：P1 實測 4/4 完成並修正空結果／橫軸四捨五入）", "已完成"],
             ["教師樣版套版、PPTX 匯出與 PDF 同步", "套用教師網頁樣版、匯出 Gxx_Slides.pptx/.pdf 與 Gxx_Report.pdf", "[待組員完成]"],
             ["5–7 分鐘影片錄製、字幕同步與私密提交", "全員錄製 MP4、同步 SRT、私密繳交附錄 D 同意書／互評／反思", "[待組員完成]"],
