@@ -1,4 +1,4 @@
-"""Optional server dashboard: streamlit run app.py. Offline HTML is GXX/index.htm."""
+"""Optional server dashboard: streamlit run app.py. Offline HTML is G36/index.htm."""
 from pathlib import Path
 import json
 import pandas as pd
