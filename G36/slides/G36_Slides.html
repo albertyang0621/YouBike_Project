@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>熱門站點也更容易沒車嗎？ — 臺北市 YouBike 2.0 實證分析 (G36)</title>
+<style>
+  :root {
+    --paper: #F8F6F0;
+    --surface: #FFFFFF;
+    --mint: #E4F0EC;
+    --blush: #FDF6F3;
+    --pine: #0B463F;
+    --teal: #087F83;
+    --terra: #D95B2B;
+    --amber: #CA8A27;
+    --ink: #142B3A;
+    --muted: #5A6B75;
+    --rule: #D6D0C4;
+    --pine-border: #17524A;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #1B2826; color: var(--ink);
+    font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  #viewport { position: fixed; inset: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  #stage {
+    position: absolute; left: 0; top: 0; width: 1920px; height: 1080px;
+    transform-origin: 0 0; background: var(--paper); overflow: hidden;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.45);
+  }
+  #stage::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0.025;
+    background-image: radial-gradient(var(--ink) 0.6px, transparent 0.6px);
+    background-size: 20px 20px;
+  }
+
+  /* Designed bridge overlays */
+  #bridge-sweep {
+    position: absolute; inset: 0; z-index: 70; pointer-events: none; opacity: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(11,70,63,0.12) 45%, rgba(217,91,43,0.18) 50%, rgba(11,70,63,0.12) 55%, transparent 100%);
+  }
+
+  /* Minimal presenter HUD */
+  #rail {
+    position: absolute; top: 22px; right: 86px; z-index: 80;
+    display: flex; align-items: center; gap: 14px;
+    padding: 6px 14px; border-radius: 999px;
+    background: rgba(255,255,255,0.88); border: 1px solid var(--rule);
+    font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums;
+    opacity: 0.85; transition: opacity 0.25s;
+  }
+  #rail:hover { opacity: 1; }
+  #rail-chapter { font-weight: 700; color: var(--pine); }
+  #rail-progress { width: 88px; height: 4px; background: rgba(11,70,63,0.12); border-radius: 2px; overflow: hidden; }
+  #rail-progress i { display: block; height: 100%; width: 8%; background: var(--terra); transition: width 0.5s var(--ease); }
+
+  /* Scenes */
+  .scene {
+    position: absolute; inset: 0; padding: 62px 86px 46px;
+    display: flex; flex-direction: column;
+    opacity: 0; pointer-events: none; z-index: 2;
+    background: var(--paper);
+  }
+  .scene.is-active { opacity: 1; pointer-events: auto; z-index: 10; }
+  .scene.is-leaving { opacity: 0; pointer-events: none; z-index: 8; }
+
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Standard slide header & footer (Beats 2-12) */
+  .slide-head {
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 40px;
+    padding-bottom: 18px; border-bottom: 3px solid var(--pine);
+  }
+  .slide-kicker {
+    font-size: 18px; font-weight: 700; color: var(--terra);
+    letter-spacing: 0.04em; margin-bottom: 8px;
+  }
+  .slide-title {
+    font-size: 50px; font-weight: 800; line-height: 1.12;
+    letter-spacing: -0.02em; color: var(--ink);
+  }
+  .slide-aside {
+    max-width: 540px; text-align: right; font-size: 20px; line-height: 1.5; color: var(--muted);
+    padding-bottom: 2px;
+  }
+  .slide-body {
+    flex: 1; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 30px 0 22px; min-height: 0;
+  }
+  .slide-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 14px; border-top: 1.5px solid var(--rule);
+    font-size: 16px; color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .page-num { font-weight: 700; color: var(--muted); letter-spacing: 0.05em; }
+
+  /* Beat 1: Split Editorial Cover */
+  .scene[data-beat="opening"] { padding: 0; flex-direction: row; }
+  .cover-left {
+    width: 960px; height: 1080px; background: var(--pine); color: #F5F7F5;
+    padding: 86px 84px 72px; display: flex; flex-direction: column; justify-content: space-between;
+    border-right: 6px solid var(--terra); position: relative;
+  }
+  .cover-course { font-size: 22px; font-weight: 500; color: #BFD4CE; letter-spacing: 0.04em; }
+  .cover-title {
+    font-size: 106px; font-weight: 900; line-height: 1.08; letter-spacing: -0.02em;
+    color: #FFFFFF; margin-top: 42px;
+  }
+  .cover-sub {
+    margin-top: 40px; font-size: 27px; line-height: 1.62; color: #DAE6E2; max-width: 770px;
+  }
+  .cover-meta {
+    padding-top: 26px; border-top: 1.5px solid rgba(255,255,255,0.22);
+    font-size: 20px; line-height: 1.75; color: #CBE0DA;
+  }
+  .cover-meta strong { color: #FFFFFF; font-weight: 700; }
+
+  .cover-right {
+    width: 960px; height: 1080px; padding: 86px 82px 46px;
+    display: flex; flex-direction: column; justify-content: space-between; background: var(--paper);
+  }
+  .cover-hero-box {
+    background: var(--mint); border: 2px solid var(--pine); border-radius: 14px;
+    padding: 40px 44px;
+  }
+  .cover-hero-box .lbl { font-size: 22px; font-weight: 700; color: var(--ink); }
+  .cover-hero-box .big-num {
+    font-size: 112px; font-weight: 900; color: var(--pine); line-height: 1.05;
+    margin: 14px 0 12px; font-variant-numeric: tabular-nums; letter-spacing: -0.03em;
+  }
+  .cover-hero-box .sub { font-size: 21px; color: var(--muted); }
+  .cover-kpi-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 24px;
+  }
+  .kpi-box {
+    background: var(--surface); border: 1.8px solid var(--pine-border); border-radius: 14px;
+    padding: 28px 30px;
+  }
+  .kpi-box.is-terra { background: var(--blush); border-color: var(--terra); }
+  .kpi-box .k-lbl { font-size: 19px; color: var(--muted); margin-bottom: 12px; }
+  .kpi-box .k-val {
+    font-size: 46px; font-weight: 800; color: var(--ink); line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-box.is-terra .k-val { color: var(--terra); }
+  .kpi-box .k-sub { font-size: 17px; color: var(--muted); margin-top: 10px; }
+
+  /* Reusable editorial card & pill styles */
+  .pill {
+    display: inline-block; padding: 7px 20px; border-radius: 999px;
+    font-size: 17px; font-weight: 700; margin-bottom: 22px;
+  }
+  .pill-dark { background: rgba(255,255,255,0.18); color: #E2EFEC; }
+  .pill-terra { background: var(--terra); color: #FFFFFF; }
+  .pill-mint { background: var(--mint); color: var(--pine); border: 1px solid rgba(11,70,63,0.22); }
+  .pill-teal { background: rgba(255,255,255,0.14); color: #DFF1ED; }
+
+  .ed-card {
+    background: var(--surface); border: 1.8px solid var(--pine-border); border-radius: 14px;
+    padding: 34px 38px;
+  }
+  .ed-card.is-pine { background: var(--pine); border-color: var(--pine); color: #F5F7F5; }
+  .ed-card.is-blush { background: var(--blush); border-color: var(--terra); }
+  .ed-card.is-mint { background: var(--mint); border-color: var(--pine); }
+
+  .ed-list { list-style: none; display: flex; flex-direction: column; gap: 22px; margin-top: 22px; }
+  .ed-list li {
+    position: relative; padding-left: 24px; font-size: 23px; line-height: 1.56;
+  }
+  .ed-list li::before {
+    content: "▸"; position: absolute; left: 0; top: 0;
+    color: var(--terra); font-size: 21px;
+  }
+  .ed-card.is-pine .ed-list li::before { color: #84C9BE; }
+  .ed-card.is-pine .ed-list strong { color: #FFFFFF; }
+
+  .callout-strip {
+    background: var(--mint); border-left: 6px solid var(--pine); border-radius: 10px;
+    padding: 20px 28px; font-size: 21px; line-height: 1.55; color: var(--ink);
+  }
+  .callout-strip.is-blush { background: var(--blush); border-left-color: var(--terra); }
+
+  /* Beat 3: Pipeline */
+  .pipe-sources {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; position: relative; z-index: 2;
+  }
+  .src-card {
+    background: var(--pine); color: #FFFFFF; border-radius: 10px;
+    padding: 22px 22px 24px; border: 2px solid var(--pine);
+  }
+  .src-card.is-indep { border: 3px solid var(--terra); }
+  .src-card .s-tag { font-size: 15px; color: #A6CEC6; margin-bottom: 8px; font-weight: 600; }
+  .src-card.is-indep .s-tag { color: #F7B49A; }
+  .src-card .s-name { font-size: 26px; font-weight: 800; margin-bottom: 10px; }
+  .src-card .s-meta { font-size: 17px; color: #D8EAE6; }
+
+  .pipe-svg-wrap { width: 100%; height: 112px; display: block; }
+
+  .pipe-steps {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; position: relative; z-index: 2;
+  }
+  .step-card {
+    background: var(--surface); border: 1.8px solid var(--pine); border-radius: 12px;
+    padding: 28px 30px; min-height: 220px; position: relative;
+  }
+  .step-card:not(:last-child)::after {
+    content: ""; position: absolute; right: -25px; top: 50%; transform: translateY(-50%);
+    width: 24px; height: 2.5px; background: var(--pine); opacity: 0.45; z-index: 5;
+  }
+  .step-card.is-r { background: var(--blush); border-color: var(--terra); }
+  .step-card .st-tag {
+    font-size: 15px; font-weight: 700; letter-spacing: 0.06em; color: var(--pine); margin-bottom: 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .step-card.is-r .st-tag { color: var(--terra); }
+  .step-card .st-name { font-size: 27px; font-weight: 800; color: var(--ink); margin-bottom: 14px; }
+  .step-card .st-desc { font-size: 20px; line-height: 1.58; color: var(--muted); }
+
+  /* Beat 4: Quality */
+  .unmatch-track {
+    height: 8px; background: rgba(217,91,43,0.14); border-radius: 4px; overflow: hidden; margin-top: 8px;
+  }
+  .unmatch-fill {
+    height: 100%; background: var(--terra); border-radius: 4px;
+    transition: width 0.9s var(--ease);
+  }
+
+  /* Chart panel styling (Beats 5, 6, 7) */
+  .chart-card {
+    background: var(--surface); border: 1.5px solid #BDC9C4; border-radius: 12px;
+    padding: 26px 30px 20px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .chart-card-head {
+    text-align: center; font-size: 22px; font-weight: 700; color: var(--ink); margin-bottom: 8px;
+  }
+  .chart-card-foot {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding-top: 14px; border-top: 1px solid #E5EAE7; font-size: 21px;
+  }
+  .chart-card-foot strong { color: var(--ink); }
+  .chart-card-foot .mono-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 21px; font-weight: 700; color: var(--terra);
+  }
+  .axis-text { fill: #5A6B75; font-size: 16px; font-variant-numeric: tabular-nums; }
+  .anno-text { font-size: 17px; font-weight: 700; }
+
+  /* Beat 7 Canvas Map */
+  .map-wrap { position: relative; width: 100%; height: 470px; }
+  #taipei-canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+  #map-tooltip {
+    position: absolute; pointer-events: none; opacity: 0;
+    background: rgba(255,255,255,0.96); border: 1.5px solid var(--terra);
+    padding: 10px 14px; border-radius: 8px; font-size: 15px; line-height: 1.45;
+    color: var(--ink); box-shadow: 0 8px 24px rgba(11,70,63,0.14);
+    transition: opacity 0.15s; white-space: nowrap; z-index: 20;
+  }
+
+  /* Beat 8 Interactive Rank Flip */
+  .rank-panel {
+    background: var(--surface); border: 1.8px solid var(--pine-border); border-radius: 14px;
+    padding: 24px 30px 20px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .rank-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .rank-switch {
+    display: inline-flex; background: #EAE6DC; border-radius: 8px; padding: 4px; gap: 4px;
+  }
+  .rank-switch button {
+    border: 0; background: transparent; color: var(--muted); padding: 7px 16px; border-radius: 6px;
+    font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.2s;
+  }
+  .rank-switch button.active { background: var(--pine); color: #FFFFFF; }
+  .rank-board { position: relative; height: 500px; }
+  .rank-row {
+    position: absolute; left: 0; right: 0; height: 46px;
+    display: grid; grid-template-columns: 44px 320px 1fr 220px; align-items: center; gap: 14px;
+    padding: 0 12px; border-radius: 7px; border: 1px solid #EFECE3; background: #FCFBF8;
+    transition: transform 0.8s var(--ease), opacity 0.45s ease, border-color 0.3s;
+  }
+  .rank-row.is-top3 { border-color: rgba(8,127,131,0.35); background: #F1F8F6; }
+  .rank-pos { font-size: 19px; font-weight: 800; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
+  .rank-row.is-top3 .rank-pos { color: var(--pine); }
+  .rank-name { font-size: 18px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .overlap-pill {
+    display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; background: #FEF3DF; color: #9E630F; border: 1px solid rgba(202,138,39,0.45);
+    vertical-align: 1px;
+  }
+  .med-pill {
+    display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; background: #FDECE6; color: var(--terra); border: 1px solid rgba(217,91,43,0.4);
+    vertical-align: 1px;
+  }
+  .rank-track { height: 14px; background: #E9E5DB; border-radius: 7px; overflow: hidden; }
+  .rank-fill { height: 100%; border-radius: 7px; transition: width 0.8s var(--ease), background-color 0.4s; }
+  .rank-val { font-size: 17px; font-weight: 700; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+  .rank-meta { font-size: 14px; font-weight: 500; color: var(--muted); margin-left: 6px; }
+
+  /* Beat 9 & 10 code badges */
+  code.inline {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em;
+    background: rgba(11,70,63,0.08); padding: 2px 7px; border-radius: 5px; color: var(--pine);
+  }
+  .ed-card.is-pine code.inline { background: rgba(255,255,255,0.14); color: #F5F7F5; }
+
+  /* Beat 12 Team 2x2 */
+  .team-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .team-card {
+    background: var(--blush); border: 1.8px solid var(--pine); border-left: 6px solid var(--terra);
+    border-radius: 12px; padding: 30px 34px;
+  }
+  .team-card h3 { font-size: 29px; font-weight: 800; color: var(--ink); margin-bottom: 10px; }
+  .team-card .role-lead { font-size: 21px; font-weight: 700; color: var(--terra); margin-bottom: 14px; }
+  .team-card p { font-size: 20px; line-height: 1.6; color: var(--muted); }
+
+  .entry-banner {
+    background: var(--mint); border-left: 6px solid var(--pine); border-radius: 10px;
+    padding: 20px 28px; display: flex; justify-content: space-between; align-items: center;
+    font-size: 20px; font-weight: 700; color: var(--pine);
+  }
+
+  /* Q&A Explorer Modal (opened from Beat 12 button) */
+  #qa-modal {
+    position: absolute; inset: 0; z-index: 88; background: rgba(20,43,58,0.52);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.25s;
+  }
+  #qa-modal.open { opacity: 1; pointer-events: auto; }
+  .qa-sheet {
+    width: 1180px; background: var(--surface); border: 2px solid var(--pine); border-radius: 14px;
+    padding: 34px 40px; box-shadow: 0 28px 80px rgba(0,0,0,0.3);
+  }
+  .chip-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 18px; }
+  .chip {
+    background: #EFECE3; border: 1px solid var(--rule); color: var(--ink);
+    padding: 7px 14px; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .chip.active { background: var(--pine); border-color: var(--pine); color: #FFFFFF; }
+  .exp-table { width: 100%; border-collapse: collapse; font-size: 17px; }
+  .exp-table th {
+    text-align: left; color: var(--muted); font-weight: 700; padding: 10px; border-bottom: 2px solid var(--pine);
+  }
+  .exp-table td { padding: 10px; border-bottom: 1px solid #EBE7DC; }
+  .exp-table th.num, .exp-table td.num { text-align: right; }
+
+  /* Subtitle bar & presenter HUD */
+  #subtitle {
+    position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%);
+    max-width: 1320px; padding: 10px 26px; border-radius: 10px;
+    background: rgba(11,70,63,0.92); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.2);
+    font-size: 23px; line-height: 1.5; text-align: center;
+    opacity: 0; pointer-events: none; z-index: 75; transition: opacity 0.25s;
+  }
+  #subtitle:not(:empty) { opacity: 1; }
+  body.is-still #subtitle, body.is-bare #subtitle, body.is-bare #rail, body.is-bare #hud { display: none !important; }
+  body.is-video #hud, body.is-video #rail { opacity: 0 !important; pointer-events: none !important; }
+
+  #hud {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 90;
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px;
+    background: rgba(20,43,58,0.88); border: 1px solid rgba(255,255,255,0.16);
+    opacity: 0; transition: opacity 0.25s;
+  }
+  body:hover #hud, #hud:focus-within { opacity: 1; }
+  #hud button {
+    background: transparent; border: 0; color: #F5F7F5; font-size: 13px; font-weight: 600;
+    padding: 6px 12px; border-radius: 999px; cursor: pointer; font-family: inherit;
+  }
+  #hud button:hover { background: rgba(255,255,255,0.14); }
+  #hud button.playing { background: var(--terra); color: #FFFFFF; }
+
+  #notes-drawer {
+    position: fixed; right: 18px; bottom: 72px; width: 430px; z-index: 95;
+    background: #FFFFFF; border: 2px solid var(--pine); border-radius: 12px;
+    padding: 18px 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    display: none; color: var(--ink); font-size: 15px; line-height: 1.65;
+  }
+  #notes-drawer.open { display: block; }
+  #notes-drawer .nd-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--terra); font-weight: 700; margin-bottom: 8px; }
+  #notes-drawer .nd-say { color: var(--ink); margin-bottom: 10px; }
+  #notes-drawer .nd-note { font-size: 13px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 8px; }
+
+  #camera-safe-zone {
+    position: absolute; right: 32px; bottom: 32px; width: 400px; height: 300px;
+    border: 2px dashed rgba(217,91,43,0.7); background: rgba(217,91,43,0.06);
+    border-radius: 12px; display: none; align-items: center; justify-content: center;
+    color: var(--terra); font-size: 15px; font-weight: 700; z-index: 65; pointer-events: none;
+  }
+  #camera-safe-zone.open { display: flex; }
+
+  .qa-open-btn {
+    border: 1.5px solid var(--pine); background: #FFFFFF; color: var(--pine);
+    padding: 6px 14px; border-radius: 8px; font-size: 15px; font-weight: 700;
+    cursor: pointer; font-family: inherit; transition: all 0.2s;
+  }
+  .qa-open-btn:hover { background: var(--pine); color: #FFFFFF; }
+
+  @page { size: 1920px 1080px; margin: 0; }
+  @media print {
+    html, body { overflow: visible; height: auto; background: #F8F6F0; }
+    #viewport { position: static; display: block; overflow: visible; }
+    #stage { position: static; width: 1920px; height: auto; transform: none !important; box-shadow: none; }
+    .scene {
+      position: relative; width: 1920px; height: 1080px;
+      opacity: 1 !important; pointer-events: auto;
+      page-break-after: always; break-after: page;
+    }
+    .scene:last-of-type { page-break-after: auto; break-after: auto; }
+    #hud, #rail, #subtitle, #notes-drawer, #camera-safe-zone, #bridge-sweep, #qa-modal { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <div id="bridge-sweep"></div>
+
+    <div id="rail">
+      <span id="rail-chapter"></span>
+      <span id="rail-counter">01 / 12</span>
+      <span id="rail-progress"><i></i></span>
+    </div>
+
+    <!-- BEAT 01 / 12: Cover -->
+    <section class="scene is-active" data-beat="opening">
+      <div class="cover-left">
+        <div>
+          <div class="cover-course">115-1 程式設計與統計軟體期末專題 ｜ 第 36 組（G36）</div>
+          <h1 class="cover-title">熱門站點<br>也更容易<br>沒車嗎？</h1>
+          <p class="cover-sub">臺北市 YouBike 2.0 使用熱度與歷史供需等級實證分析——以完整公開交易、官方日曆、區界與跨語言測試回答一個具體問題。</p>
+        </div>
+        <div class="cover-meta">
+          <div><strong>研究期間：</strong>2026 年 6 月（30 日）｜ <strong>Python 3.12.16 ＋ R 4.6.1</strong></div>
+          <div><strong>組員：</strong>吳家旭（組長）、陽浩鈞、李宇澤、林晉全（統二）</div>
+        </div>
+      </div>
+      <div class="cover-right">
+        <div>
+          <div class="cover-hero-box">
+            <div class="lbl">全月公開成功借車紀錄</div>
+            <div class="big-num" id="hero-total">6,309,401</div>
+            <div class="sub">配對 1,747 站供需等級（交易筆數涵蓋率 99.77%）</div>
+          </div>
+          <div class="cover-kpi-grid">
+            <div class="kpi-box">
+              <div class="k-lbl">放假 vs. 辦公日均差</div>
+              <div class="k-val num">p = 0.285</div>
+              <div class="k-sub">−24,694 次／日，區間含 0</div>
+            </div>
+            <div class="kpi-box is-terra">
+              <div class="k-lbl">中／高見車強度中位數</div>
+              <div class="k-val num">6.43 vs 3.48</div>
+              <div class="k-sub">Mann–Whitney p ≈ 3.7e-6</div>
+            </div>
+            <div class="kpi-box">
+              <div class="k-lbl">兩種排名前十名重疊</div>
+              <div class="k-val num">僅 3 站</div>
+              <div class="k-sub">總量 vs. 每車柱強度差異大</div>
+            </div>
+            <div class="kpi-box">
+              <div class="k-lbl">可重現測試與重跑</div>
+              <div class="k-val num">16 / 16 通過</div>
+              <div class="k-sub">含 BUG-03 敏感度、U01 與 U02</div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>臺北市 YouBike 使用熱度與歷史供需等級分析</span>
+          <span class="page-num">01 / 12</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- BEAT 02 / 12: Motivation -->
+    <section class="scene" data-beat="motivation">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">01 ｜ 題目與動機</div>
+          <h2 class="slide-title">高租借量，不等於容易沒車</h2>
+        </div>
+        <div class="slide-aside">把「成功借出幾次」與「歷史上有沒有車可借」分開衡量，避免用單一總量誤判調度壓力。</div>
+      </div>
+      <div class="slide-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:34px;flex:1;padding-bottom:26px">
+          <div class="ed-card is-pine">
+            <span class="pill pill-dark">使用熱度（需求側結果）</span>
+            <h3 style="font-size:34px;font-weight:800;color:#FFFFFF">成功完成的借車交易</h3>
+            <ul class="ed-list">
+              <li><strong>月租借總量：</strong>反映服務人次規模（次／月）。</li>
+              <li><strong>每車柱租借強度：</strong>總量 ÷ 30 ÷ 車柱數（次／車柱／日）。</li>
+              <li>同時保留兩種排名，對照服務規模與車柱負荷。</li>
+            </ul>
+          </div>
+          <div class="ed-card is-blush">
+            <span class="pill pill-terra">歷史供需（供給側等級）</span>
+            <h3 style="font-size:34px;font-weight:800;color:var(--ink)">官方見車／見位分級</h3>
+            <ul class="ed-list">
+              <li>採營運時段（06:00–23:59）有車／有位比例分級（高／中／低）。</li>
+              <li><strong>嚴守資料邊界：</strong>絕不把類別轉造成假百分比。</li>
+              <li>以同月 1,747 個配對站點檢驗兩者關聯。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout-strip">
+          <strong>研究範圍控制：</strong>專注於「2026 年 6 月可驗證歷史分析」，明確排除無歷史快照可支持的「未來 30 分鐘即時缺車預測」。
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>來源：臺北市政府交通局租借紀錄、資訊局見車／見位統計</span>
+        <span class="page-num">02 / 12</span>
+      </div>
+    </section>
+
+    <!-- BEAT 03 / 12: Pipeline -->
+    <section class="scene" data-beat="pipeline">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">02 ｜ 資料與方法（1/2）</div>
+          <h2 class="slide-title">五份官方資料 × 兩個獨立來源</h2>
+        </div>
+        <div class="slide-aside">保守將臺北市府各局處計為 1 個地方來源，加上行政院人事行政總處構成獨立驗證。</div>
+      </div>
+      <div class="slide-body" style="justify-content:center;gap:6px">
+        <div class="pipe-sources">
+          <div class="src-card">
+            <div class="s-tag">來源 1｜交通局</div>
+            <div class="s-name">月租借紀錄</div>
+            <div class="s-meta num">6,309,401 筆整點交易</div>
+          </div>
+          <div class="src-card">
+            <div class="s-tag">來源 1｜資訊局</div>
+            <div class="s-name">見車率等級</div>
+            <div class="s-meta num">1,752 站・高/中/低</div>
+          </div>
+          <div class="src-card">
+            <div class="s-tag">來源 1｜資訊局</div>
+            <div class="s-name">見位率等級</div>
+            <div class="s-meta num">1,752 站・一對一合併</div>
+          </div>
+          <div class="src-card">
+            <div class="s-tag">來源 1｜民政局</div>
+            <div class="s-name">臺北市區界圖</div>
+            <div class="s-meta">TWD97 轉 WGS84</div>
+          </div>
+          <div class="src-card is-indep">
+            <div class="s-tag">獨立來源 2｜人事總處</div>
+            <div class="s-name">官方辦公日曆</div>
+            <div class="s-meta num">21 辦公日 / 9 放假日</div>
+          </div>
+        </div>
+
+        <svg class="pipe-svg-wrap" viewBox="0 0 1748 112" aria-hidden="true">
+          <!-- 5 official sources drop cleanly onto the horizontal data-prep bus (y=52) -->
+          <path class="flow-path" d="M 167 2 L 167 52" fill="none" stroke="#087F83" stroke-width="2.5"/>
+          <path class="flow-path" d="M 520 2 L 520 52" fill="none" stroke="#087F83" stroke-width="2.5"/>
+          <path class="flow-path" d="M 874 2 L 874 52" fill="none" stroke="#087F83" stroke-width="2.5"/>
+          <path class="flow-path" d="M 1228 2 L 1228 52" fill="none" stroke="#087F83" stroke-width="2.5"/>
+          <path class="flow-path" d="M 1581 2 L 1581 52" fill="none" stroke="#D95B2B" stroke-width="2.5"/>
+          <!-- Horizontal collector rail: sources 1-4 (teal) + independent source 2 (terra) -->
+          <path class="flow-path" d="M 167 52 L 1228 52" fill="none" stroke="#087F83" stroke-width="2.5"/>
+          <path class="flow-path" d="M 1228 52 L 1581 52" fill="none" stroke="#D95B2B" stroke-width="2.5"/>
+          <!-- Feed into Python STEP 01 (SHA-256 & chunked read) and STEP 02 (key, calendar & district integration) -->
+          <path class="flow-path" d="M 210 52 L 210 110" fill="none" stroke="#0B463F" stroke-width="2.5"/>
+          <path class="flow-path" d="M 653 52 L 653 110" fill="none" stroke="#0B463F" stroke-width="2.5"/>
+          <!-- Subtle junction nodes -->
+          <circle cx="167" cy="52" r="4" fill="#087F83"/>
+          <circle cx="520" cy="52" r="4" fill="#087F83"/>
+          <circle cx="874" cy="52" r="4" fill="#087F83"/>
+          <circle cx="1228" cy="52" r="4" fill="#087F83"/>
+          <circle cx="1581" cy="52" r="4" fill="#D95B2B"/>
+          <circle cx="210" cy="52" r="4.5" fill="#0B463F"/>
+          <circle cx="653" cy="52" r="4.5" fill="#0B463F"/>
+        </svg>
+
+        <div class="pipe-steps">
+          <div class="step-card">
+            <div class="st-tag">STEP 01｜PYTHON</div>
+            <div class="st-name">SHA-256 驗證與分塊</div>
+            <div class="st-desc">250,000 列分塊讀取 735 MB CSV，整點彙總不爆記憶體。</div>
+          </div>
+          <div class="step-card">
+            <div class="st-tag">STEP 02｜PYTHON</div>
+            <div class="st-name">嚴格鍵值整合</div>
+            <div class="st-desc">NFKC 標準化、日曆整併與 <code class="inline">many_to_one</code> 防呆；轉換 12 區界座標。</div>
+          </div>
+          <div class="step-card is-r">
+            <div class="st-tag">STEP 03｜R 4.6.1</div>
+            <div class="st-name">推論與敏感度分析</div>
+            <div class="st-desc">Welch t、7 天區塊重抽樣、Newey–West HAC、Mann–Whitney。</div>
+          </div>
+          <div class="step-card">
+            <div class="st-tag">STEP 04｜PYTHON</div>
+            <div class="st-name">跨語言核對與離線頁</div>
+            <div class="st-desc">SciPy 獨立核對 R 數值，輸出單檔離線互動儀表板。</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>來源：<code class="inline">data/source_manifest.json</code>（皆為政府資料開放授權條款第 1 版）</span>
+        <span class="page-num">03 / 12</span>
+      </div>
+    </section>
+
+    <!-- BEAT 04 / 12: Quality -->
+    <section class="scene" data-beat="quality">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">02 ｜ 資料與方法（2/2）</div>
+          <h2 class="slide-title">筆數配對率 99.77%，不猜測修補站名</h2>
+        </div>
+        <div class="slide-aside">透明保留 15 個未配對站名與整點時間限制，防止強制模糊比對扭曲結果。</div>
+      </div>
+      <div class="slide-body" style="justify-content:center">
+        <div style="display:grid;grid-template-columns:1fr 1.15fr;gap:34px;height:660px">
+          <div class="ed-card is-mint" style="display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <span class="pill pill-dark" style="background:rgba(11,70,63,0.12);color:var(--pine)">按成功借車筆數計算</span>
+              <div style="font-size:112px;font-weight:900;color:var(--pine);line-height:1;letter-spacing:-0.03em;margin:10px 0 26px" class="num" id="match-pct">99.77%</div>
+              <ul class="ed-list">
+                <li><strong>1,747 / 1,762</strong> 個租借站名精確配對供需表。</li>
+                <li><strong>保留 <code class="inline">_1</code>／<code class="inline">_2</code> 後綴：</strong>區分同一捷運站不同出口。</li>
+                <li><strong>不整列去重：</strong>官方時間分鐘全為 <code class="inline">00</code>，同站同時多筆為不同真實借車。</li>
+              </ul>
+            </div>
+          </div>
+          <div class="ed-card is-blush" style="display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <span class="pill pill-terra">未配對 15 站（14,775 筆｜0.234%）人工查核</span>
+              <h3 style="font-size:33px;font-weight:800;color:var(--ink)">為什麼有站點對不上？</h3>
+              <ul class="ed-list">
+                <li>
+                  <div><strong>5 站（14,041 筆，佔 95.03%）：</strong>官方匯出罕見字（瑠、廍、舘）變 <code class="inline">?</code>（如 ?公公園 ↔ 瑠公公園）。</div>
+                  <div class="unmatch-track"><div class="unmatch-fill" data-w="95.03%" style="width:0%"></div></div>
+                </li>
+                <li>
+                  <div><strong>6 站（699 筆，4.73%）：</strong>月中新設或供需快照未收錄站點。</div>
+                  <div class="unmatch-track"><div class="unmatch-fill" data-w="4.73%" style="width:0%"></div></div>
+                </li>
+                <li>
+                  <div><strong>4 站（35 筆，0.24%）：</strong>維修中心、服務中心與放置場。</div>
+                  <div class="unmatch-track"><div class="unmatch-fill" data-w="0.6%" style="width:0%"></div></div>
+                </li>
+              </ul>
+            </div>
+            <div class="callout-strip is-blush" style="background:rgba(217,91,43,0.06);font-size:19px">
+              <strong>處理原則：</strong>保留於全市總量，供需分組比較排除並公開 <code class="inline">unmatched_stations.csv</code>。
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>來源：<code class="inline">data/processed/quality_report.json</code>、<code class="inline">unmatched_stations.csv</code>、<code class="inline">supply_without_rental_match.csv</code></span>
+        <span class="page-num">04 / 12</span>
+      </div>
+    </section>
+
+    <!-- BEAT 05 / 12: Volume Top 10 + 24H Profile -->
+    <section class="scene" data-beat="volume-hourly">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">03 ｜ 展示與成果（1/4）</div>
+          <h2 class="slide-title">公館二號出口居冠，辦公日呈雙峰節奏</h2>
+        </div>
+        <div class="slide-aside">時段平均除以各日別實際天數（21 vs 9 天），避免總量比較偏差。</div>
+      </div>
+      <div class="slide-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:30px;flex:1">
+          <div class="chart-card">
+            <div class="chart-card-head">2026 年 6 月租借量前十名</div>
+            <svg id="vol10-svg" viewBox="0 0 800 500" width="100%" height="500" aria-label="2026年6月租借量前十名"></svg>
+            <div class="chart-card-foot">
+              <strong>月借車量最高：捷運公館站(2號出口)</strong>
+              <span class="mono-val">39,298 次／月</span>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-head">不同日別的每小時平均租借量</div>
+            <svg id="hourly-svg" viewBox="0 0 800 500" width="100%" height="500" aria-label="不同日別每小時平均租借量"></svg>
+            <div class="chart-card-foot">
+              <strong>辦公日高峰：8 時與 17–18 時（放假日呈單峰）</strong>
+              <span class="mono-val">~20,149 次／時／日</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>來源：臺北市政府交通局 2026 年 6 月租借紀錄（n = 6,309,401）與人事行政總處辦公日曆</span>
+        <span class="page-num">05 / 12</span>
+      </div>
+    </section>
+
+    <!-- BEAT 06 / 12: Daily Trend + Welch & Block Bootstrap -->
+    <section class="scene" data-beat="daily-welch">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">03 ｜ 展示與成果（2/4）</div>
+          <h2 class="slide-title">放假日平均較低，但差異區間皆包含零</h2>
+        </div>
+        <div class="slide-aside">以 30 個「日曆日」為分析單位，不把 630 萬筆交易誤當作獨立樣本。</div>
+      </div>
+      <div class="slide-body" style="gap:20px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:30px;flex:1">
+          <div class="chart-card">
+            <div class="chart-card-head">每日租借量變化</div>
+            <svg id="daily-svg" viewBox="0 0 800 440" width="100%" height="440" aria-label="每日租借量變化"></svg>
+            <div class="chart-card-foot">
+              <strong>辦公日均 217,722 次 vs. 放假日均 193,027 次</strong>
+              <span class="mono-val">n = 30 日</span>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-head">平均差的 95% 區間都包含零</div>
+            <svg id="ci-svg" viewBox="0 0 800 440" width="100%" height="440" aria-label="平均差95%區間"></svg>
+            <div class="chart-card-foot">
+              <strong>Welch p = 0.285，兩種 95% 區間均跨過 0</strong>
+              <span class="mono-val">−24,694 次／日</span>
+            </div>
+          </div>
+        </div>
+        <div class="callout-strip is-blush">
+          <strong>謹慎推論：</strong>單月資料不足以支持穩定的平均差異，也不能說兩組完全相同；Newey–West (lag=3) 趨勢模型亦不顯著（p = 0.538）。
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>來源：R 4.6.1 實際輸出 <code class="inline">results/welch_test.csv</code>、<code class="inline">block_bootstrap.csv</code>（5,000 次）、<code class="inline">hac_model.csv</code></span>
+        <span class="page-num">06 / 12</span>
+      </div>
+    </section>
+
+    <!-- BEAT 07 / 12: Mann-Whitney + Interactive Taipei Map -->
+    <section class="scene" data-beat="supply-map">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">03 ｜ 展示與成果（3/4）</div>
+          <h2 class="slide-title">中見車組的每車柱租借強度顯著較高</h2>
+        </div>
+        <div class="slide-aside">高見車 1,705 站 vs. 中見車 42 站（全月無「低」見車分類），屬探索性關聯。</div>
+      </div>
+      <div class="slide-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:30px;flex:1">
+          <div class="chart-card">
+            <div class="chart-card-head">見車等級與每車柱租借強度</div>
+            <svg id="mw-svg" viewBox="0 0 800 490" width="100%" height="490" aria-label="見車等級與每車柱租借強度箱型圖"></svg>
+            <div class="chart-card-foot">
+              <strong>強度中位數：中見車 6.43 vs. 高見車 3.48</strong>
+              <span class="mono-val">p ≈ 3.7e-6</span>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-head">站點分布與歷史見車等級（可移入查看站點）</div>
+            <div class="map-wrap">
+              <canvas id="taipei-canvas" width="760" height="470"></canvas>
+              <div id="map-tooltip"></div>
+            </div>
+            <div class="chart-card-foot">
+              <strong>42 個中見車站點空間分布（高見車繪製 71 代表站）</strong>
+              <span class="mono-val">rank-biserial = −0.417</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>來源：<code class="inline">results/station_test.csv</code>、完整 1,747 站與官方 WGS84 區界見 <code class="inline">G36/index.htm</code>（群組不平衡且存在地理相依，未證明因果）</span>
+        <span class="page-num">07 / 12</span>
+      </div>
+    </section>
+
+    <!-- BEAT 08 / 12: Overlap + Signature Live Rank Flip -->
+    <section class="scene" data-beat="overlap-flip">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">03 ｜ 展示與成果（4/4）</div>
+          <h2 class="slide-title">總量與強度前十名，只有三站重疊</h2>
+        </div>
+        <div class="slide-aside">兩種指標回答不同營運問題，已整合於完全離線互動儀表板。</div>
+      </div>
+      <div class="slide-body">
+        <div style="display:grid;grid-template-columns:0.86fr 1.14fr;gap:30px;flex:1">
+          <div class="ed-card is-mint" style="display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <span class="pill pill-dark" style="background:rgba(11,70,63,0.12);color:var(--pine)">簡單基準 vs. 容量標準化</span>
+              <div style="font-size:66px;font-weight:900;color:var(--terra);line-height:1.1;margin:4px 0 22px">僅 3 / 10 重疊</div>
+              <ul class="ed-list">
+                <li><strong>Spearman 相關 = 0.809</strong>，但前十名 <strong>Jaccard 僅 0.176</strong>。</li>
+                <li><strong>共同上榜 3 站：</strong>科技大樓、東門(5號出口)、永春(2號出口)。</li>
+                <li><strong>離線原型操作：</strong>支援站名搜尋、行政區／等級篩選、點選地圖與無結果明確提示。</li>
+              </ul>
+            </div>
+            <div class="callout-strip" style="background:rgba(11,70,63,0.08);font-size:19px">
+              局部篩選僅更新站點區，全市統計與推論面板維持完整資料。
+            </div>
+          </div>
+
+          <div class="rank-panel">
+            <div class="rank-top">
+              <strong style="font-size:21px;color:var(--ink)">Top 10 指標洗牌動畫對照</strong>
+              <div class="rank-switch" id="flip-switch">
+                <button type="button" data-mode="vol">月租借總量</button>
+                <button type="button" data-mode="int" class="active">每車柱強度</button>
+              </div>
+            </div>
+            <div id="board-flip" class="rank-board"></div>
+            <div class="chart-card-foot" style="margin-top:8px">
+              <strong>離線單檔 HTML 儀表板（免網路、免 API 金鑰）</strong>
+              <span class="mono-val">G36/index.htm</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>來源：<code class="inline">results/baseline_comparison.csv</code>（n = 1,747 站）、<code class="inline">G36/index.htm</code></span>
+        <span class="page-num">08 / 12</span>
+      </div>
+    </section>
+
+    <!-- BEAT 09 / 12: 16 Automated Tests + Skill 3 Cases -->
+    <section class="scene" data-beat="testing-skill">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">04 ｜ 驗證與 AI 協作（1/2）</div>
+          <h2 class="slide-title">16 項自動測試 ＋ 同一技能 3 組實測</h2>
+        </div>
+        <div class="slide-aside">不把 AI 自己說「已通過」當結論，以已知答案、邊界反例與跨語言容差驗收。</div>
+      </div>
+      <div class="slide-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:34px;flex:1">
+          <div class="ed-card" style="display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <span class="pill pill-mint">計算與邊界驗證（<span id="test-pass-num" class="num">16</span> / 16 通過）</span>
+              <h3 style="font-size:34px;font-weight:800;color:var(--ink)">跨語言獨立核對</h3>
+              <ul class="ed-list">
+                <li><strong>小例子手算核對：</strong>A 站 12 時 2 筆、13 時 1 筆、B 站 12 時 1 筆 → 總數 4。</li>
+                <li><strong>R vs. Python SciPy：</strong>Welch <code class="inline">t</code>（<code class="inline">1e-9</code>）、<code class="inline">p</code>（<code class="inline">1e-10</code>）、<code class="inline">active_days</code> 敏感度全數吻合。</li>
+                <li><strong>總數守恆：</strong>衍生表加總嚴格等於 <strong>6,309,401 筆、30 日</strong>。</li>
+              </ul>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--rule)" id="test-ledger"></div>
+          </div>
+
+          <div class="ed-card is-pine" style="display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <span class="pill pill-teal">可重用 Skill：<code class="inline">youbike-data-quality-check</code></span>
+              <h3 style="font-size:34px;font-weight:800;color:#FFFFFF">拒絕髒資料進入合併</h3>
+              <ul class="ed-list">
+                <li><strong>正常案例：</strong>官方 1,752 站 → <code class="inline">Exit 0</code>（<code class="inline">status: pass</code>）。</li>
+                <li><strong>異常 A（重複 ID）：</strong>偵測重複 <code class="inline">stop_id</code> → <code class="inline">Exit 2</code>（中止合併）。</li>
+                <li><strong>異常 B（非數值容量）：</strong>輸入 <code class="inline">capacity="abc"</code> → <code class="inline">Exit 2</code>（拒絕）。</li>
+              </ul>
+            </div>
+            <div style="display:flex;gap:14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px">
+              <span style="padding:8px 14px;border-radius:8px;background:rgba(132,201,190,0.2);color:#9CE8DA">Case 1 · Exit 0 PASS</span>
+              <span style="padding:8px 14px;border-radius:8px;background:rgba(217,91,43,0.26);color:#FFC4B0">Case 2 · Exit 2 HALT</span>
+              <span style="padding:8px 14px;border-radius:8px;background:rgba(217,91,43,0.26);color:#FFC4B0">Case 3 · Exit 2 REJECT</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>來源：<code class="inline">tests/test_core.py</code>、<code class="inline">docs/test_results.txt</code>、<code class="inline">docs/skills/youbike-data-quality-check/SKILL.md</code></span>
+        <span class="page-num">09 / 12</span>
+      </div>
+    </section>
+
+    <!-- BEAT 10 / 12: Prompt 2->10 + Audit + U01/U02 -->
+    <section class="scene" data-beat="audit-rerun">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">04 ｜ 驗證與 AI 協作（2/2）</div>
+          <h2 class="slide-title">Prompt 評量 10/10 ＋ 真人審查與重跑</h2>
+        </div>
+        <div class="slide-aside">嚴格區分「AI 自修」與「學生審查修改」，並完成獨立冷啟動重跑與試用修正。</div>
+      </div>
+      <div class="slide-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px;flex:1">
+          <div class="ed-card is-mint">
+            <span class="pill pill-dark" style="background:rgba(11,70,63,0.12);color:var(--pine)">附錄 B Prompt 品質評量</span>
+            <div style="font-size:74px;font-weight:900;color:var(--pine);line-height:1;margin:8px 0 22px" class="num">
+              2 → <span id="prompt-score">10</span>
+            </div>
+            <ul class="ed-list">
+              <li><strong>修訂前（2/10）：</strong>口語發散、無邊界與驗收規格。</li>
+              <li><strong>修訂後（10/10）：</strong>納入指引頁碼、環境限制與真實測試門檻。</li>
+            </ul>
+          </div>
+
+          <div class="ed-card">
+            <span class="pill pill-mint">真人審查與修正（李宇澤）</span>
+            <h3 style="font-size:32px;font-weight:800;color:var(--ink)">揪出三項真實缺口</h3>
+            <ul class="ed-list">
+              <li><strong>BUG-02 &amp; AUDIT-01：</strong>保護正式 <code class="inline">renv.lock</code>，補齊空白站名／容量防呆（<code class="inline">ff5c4584</code>）。</li>
+              <li><strong>BUG-03：</strong>揭露 39 站未滿 30 天分母偏差（樹德公園 1.57 → 3.37），補 <code class="inline">active_days</code> 與 R 敏感度（<code class="inline">p = 1.25e-6</code>）。</li>
+            </ul>
+          </div>
+
+          <div class="ed-card is-blush">
+            <span class="pill pill-terra">獨立重跑（U01）與試用（U02）</span>
+            <h3 style="font-size:32px;font-weight:800;color:var(--ink)">全新資料夾零誤差</h3>
+            <ul class="ed-list">
+              <li><strong>U01（李宇澤）：</strong>空白環境重跑 9 步驟通過，統計 <code class="inline">max_abs_diff = 0</code>。</li>
+              <li><strong>U02（試用者 P1）：</strong>4/4 任務與判讀全對；依建議修正步驟 3 空圖表與橫軸四捨五入。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>來源：<code class="inline">docs/AI_WORKFLOW.md</code>、<code class="inline">docs/actual_debug_record.md</code>、<code class="inline">docs/U01_INDEPENDENT_RERUN.md</code>、<code class="inline">docs/U02_USER_TEST_FORM.md</code></span>
+        <span class="page-num">10 / 12</span>
+      </div>
+    </section>
+
+    <!-- BEAT 11 / 12: Conclusions & Limits -->
+    <section class="scene" data-beat="conclusions">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">05 ｜ 結論與限制（1/2）</div>
+          <h2 class="slide-title">結論有界線，誠實揭露四項限制</h2>
+        </div>
+        <div class="slide-aside">所有推論嚴守單月歷史觀察資料所能支持的範圍，不誇大因果與預測能力。</div>
+      </div>
+      <div class="slide-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:34px;flex:1">
+          <div class="ed-card is-pine">
+            <span class="pill pill-dark">本研究可以支持的發現</span>
+            <h3 style="font-size:34px;font-weight:800;color:#FFFFFF">三大核心結論</h3>
+            <ul class="ed-list">
+              <li><strong>定義影響排名：</strong>總量與每車柱強度前十名僅 3 站重疊。</li>
+              <li><strong>日別差異未定：</strong>放假日平均較低，但 95% 區間跨零，須更多月份確認。</li>
+              <li><strong>供需存在探索關聯：</strong>中見車組每車柱強度中位數較高（6.43 vs. 3.48）。</li>
+            </ul>
+          </div>
+          <div class="ed-card">
+            <span class="pill pill-mint">資料與方法限制（未來延伸方向）</span>
+            <h3 style="font-size:34px;font-weight:800;color:var(--ink)">四項誠實限制</h3>
+            <ul class="ed-list">
+              <li><strong>單月與營業天數：</strong>僅 2026-06（30 日），其中 39 站未滿 30 天已補 <code class="inline">active_days</code> 敏感度檢定。</li>
+              <li><strong>未滿足需求缺失：</strong>無車可借而離開者不出現在交易紀錄中。</li>
+              <li><strong>僅有整點與等級：</strong>無法重建分鐘騎乘時長或確切缺車率。</li>
+              <li><strong>未來延伸：</strong>納入多月資料、氣象觀測與歷史即時庫存快照。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>參考原則：ASA Ethical Guidelines for Statistical Practice [2]</span>
+        <span class="page-num">11 / 12</span>
+      </div>
+    </section>
+
+    <!-- BEAT 12 / 12: Team Roles, Repro Entry & License -->
+    <section class="scene" data-beat="team-entry">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">05 ｜ 結論與限制（2/2）</div>
+          <h2 class="slide-title">團隊分工、重現入口與授權聲明</h2>
+        </div>
+        <div class="slide-aside">每人負責一項可查核產出並交叉審查；私密同意書與反思分開繳交。</div>
+      </div>
+      <div class="slide-body" style="justify-content:space-between;gap:22px">
+        <div class="team-grid">
+          <div class="team-card">
+            <h3>1. 問題與統計設計</h3>
+            <div class="role-lead">負責人：林晉全 ｜ 審查人：李宇澤</div>
+            <p>研究問題、指標設計、<code class="inline">analysis/02_statistics.R</code>、統計限制說明</p>
+          </div>
+          <div class="team-card">
+            <h3>2. 資料與程式實作</h3>
+            <div class="role-lead">負責人：陽浩鈞 ｜ 審查人：林晉全</div>
+            <p>Python 分塊清理整合、<code class="inline">source_manifest.json</code>、<code class="inline">requirements.txt</code>、<code class="inline">renv.lock</code></p>
+          </div>
+          <div class="team-card">
+            <h3>3. 測試與 AI 協作</h3>
+            <div class="role-lead">負責人：李宇澤（commit ff5c4584）｜ 審查人：吳家旭</div>
+            <p>16 項測試、Skill 3 案例、Prompt 評量、BUG-02/AUDIT-01/BUG-03、U01 與 U02 介面修正</p>
+          </div>
+          <div class="team-card">
+            <h3>4. 整合與溝通（組長）</h3>
+            <div class="role-lead">負責人：吳家旭 ｜ 審查人：陽浩鈞</div>
+            <p><code class="inline">G36/index.htm</code>、報告 Word/PDF、簡報 PPTX/PDF、5–7 分鐘影片與授權清單</p>
+          </div>
+        </div>
+        <div class="entry-banner">
+          <span>成果入口：GitHub albertyang0621/YouBike_Project ｜ 離線首頁 G36/index.htm</span>
+          <div style="display:flex;align-items:center;gap:16px">
+            <span>授權：程式碼 MIT ｜ 資料 政府資料開放授權第 1 版</span>
+            <button type="button" class="qa-open-btn" id="btn-open-qa">Q&amp;A 站點實測快查</button>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>註：第 36 組（G36）同版提供 PPTX／PDF／HTML；附錄 D 授權表與個人反思採私密收件區隔離繳交</span>
+        <span class="page-num">12 / 12</span>
+      </div>
+    </section>
+
+    <!-- Q&A Interactive Station Explorer Modal -->
+    <div id="qa-modal" aria-hidden="true">
+      <div class="qa-sheet">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <strong style="font-size:24px;color:var(--pine)">現場 Q&amp;A 站點實測快查（點選行政區或指標）</strong>
+            <div style="font-size:15px;color:var(--muted);margin-top:4px" id="exp-summary">42 座中見車 ＋ 代表熱點</div>
+          </div>
+          <button type="button" class="qa-open-btn" id="btn-close-qa">關閉</button>
+        </div>
+        <div class="chip-bar" id="exp-chips"></div>
+        <table class="exp-table">
+          <thead><tr><th>站點名稱</th><th>行政區</th><th class="num">月租借量</th><th class="num">車柱</th><th class="num">次／柱／日</th><th>見車</th></tr></thead>
+          <tbody id="exp-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="subtitle" aria-live="polite"></div>
+    <div id="camera-safe-zone">400×300 Webcam PiP Safe Zone</div>
+  </div>
+</div>
+
+<div id="hud">
+  <button type="button" id="btn-prev" title="上一頁 (←)">←</button>
+  <button type="button" id="btn-play" title="自動播放動畫簡報 (P)">▶ 播放影片模式</button>
+  <button type="button" id="btn-next" title="下一頁 (→)">→</button>
+  <button type="button" id="btn-notes" title="講者備忘錄 (N)">講稿 N</button>
+  <button type="button" id="btn-pip" title="視訊安全框 (C)">PiP C</button>
+  <button type="button" id="btn-fs" title="全螢幕 (F)">全螢幕 F</button>
+</div>
+
+<aside id="notes-drawer">
+  <div class="nd-head"><span id="nd-chapter"></span><span id="nd-dur"></span></div>
+  <div class="nd-say" id="nd-say"></div>
+  <div class="nd-note" id="nd-note"></div>
+</aside>
+
+<script>
+// ============ EMBEDDED VERIFIED DATA (2026-06 Taipei YouBike) ============
+const DATA = {
+  daily: [
+    ["06/01","一",0,302016],["06/02","二",0,300992],["06/03","三",0,293230],["06/04","四",0,192710],["06/05","五",0,78462],
+    ["06/06","六",1,246620],["06/07","日",1,186101],["06/08","一",0,159582],["06/09","二",0,93533],["06/10","三",0,158106],
+    ["06/11","四",0,173428],["06/12","五",0,151776],["06/13","六",1,255095],["06/14","日",1,116328],["06/15","一",0,265238],
+    ["06/16","二",0,253570],["06/17","三",0,247314],["06/18","四",0,233562],["06/19","五",1,208792],["06/20","六",1,218789],
+    ["06/21","日",1,204744],["06/22","一",0,276128],["06/23","二",0,288271],["06/24","三",0,288271],["06/25","四",0,139187],
+    ["06/26","五",0,115623],["06/27","六",1,137094],["06/28","日",1,163682],["06/29","一",0,280079],["06/30","二",0,281078]
+  ],
+  hourlyOffice: [2027,882,553,471,639,2132,6521,15524,18002,11930,9123,10717,12717,10665,8532,9226,14022,20098,20149,13668,10968,9683,6077,3395],
+  hourlyHoliday: [2428,1220,863,702,788,2107,4201,6348,8409,10475,10248,11203,11933,12705,11880,11107,12512,14006,13642,12418,11625,10524,7457,4225],
+  topVolume: [
+    {name:"捷運公館站(2號出口)",dist:"大安區",rent:39298,cap:99,int:13.23,cat:"高",overlap:false},
+    {name:"捷運中山國中站",dist:"中山區",rent:25569,cap:61,int:13.97,cat:"高",overlap:false},
+    {name:"捷運科技大樓站",dist:"大安區",rent:25564,cap:28,int:30.43,cat:"高",overlap:true},
+    {name:"捷運圓山站(1號出口)",dist:"中山區",rent:23027,cap:81,int:9.48,cat:"高",overlap:false},
+    {name:"捷運東門站(5號出口)",dist:"大安區",rent:22621,cap:28,int:26.93,cat:"高",overlap:true},
+    {name:"捷運信義安和站(4號出口)",dist:"大安區",rent:22101,cap:49,int:15.03,cat:"高",overlap:false},
+    {name:"捷運芝山站(2號出口)_1",dist:"士林區",rent:22062,cap:62,int:11.86,cat:"高",overlap:false},
+    {name:"捷運永春站(2號出口)",dist:"信義區",rent:21709,cap:30,int:24.12,cat:"高",overlap:true},
+    {name:"捷運六張犁站",dist:"大安區",rent:19635,cap:64,int:10.23,cat:"高",overlap:false},
+    {name:"捷運南京三民站(1號出口)",dist:"松山區",rent:17851,cap:39,int:15.26,cat:"高",overlap:false}
+  ],
+  topIntensity: [
+    {name:"捷運大安站(4號出口)",dist:"大安區",rent:16073,cap:16,int:33.49,cat:"高",overlap:false},
+    {name:"捷運科技大樓站",dist:"大安區",rent:25564,cap:28,int:30.43,cat:"高",overlap:true},
+    {name:"捷運大安森林公園站(5號出口)",dist:"大安區",rent:13373,cap:15,int:29.72,cat:"高",overlap:false},
+    {name:"捷運東門站(5號出口)",dist:"大安區",rent:22621,cap:28,int:26.93,cat:"高",overlap:true},
+    {name:"捷運南京復興站(7號出口)",dist:"松山區",rent:11095,cap:15,int:24.66,cat:"高",overlap:false},
+    {name:"捷運永春站(2號出口)",dist:"信義區",rent:21709,cap:30,int:24.12,cat:"高",overlap:true},
+    {name:"羅斯福路三段311號前",dist:"大安區",rent:7911,cap:11,int:23.97,cat:"高",overlap:false},
+    {name:"捷運公館站(1號出口)",dist:"中正區",rent:8570,cap:12,int:23.81,cat:"高",overlap:false},
+    {name:"捷運古亭站(3號出口)",dist:"大安區",rent:10679,cap:15,int:23.73,cat:"高",overlap:false},
+    {name:"和平復興路口西北側",dist:"大安區",rent:6116,cap:9,int:22.65,cat:"中",overlap:false}
+  ],
+  mediumStations: [
+    ["萬華區公所(大理街)",11239,26,121.50000,25.03457,14.41,"萬華區"],
+    ["捷運大安站(5號出口)",10048,26,121.54372,25.03303,12.88,"大安區"],
+    ["萬華51號公園",9064,14,121.49928,25.03484,21.58,"萬華區"],
+    ["臺大水源舍區B棟",6593,30,121.53009,25.01525,7.33,"中正區"],
+    ["臺大男八舍東側",6304,42,121.54531,25.01729,5.00,"大安區"],
+    ["基隆長興路口東側",6156,15,121.54471,25.01727,13.68,"大安區"],
+    ["和平復興路口西北側",6116,9,121.54332,25.02543,22.65,"大安區"],
+    ["捷運南京三民站(4號出口)",6004,13,121.56460,25.05152,15.39,"松山區"],
+    ["臺大男七舍前",5814,20,121.54698,25.01537,9.69,"大安區"],
+    ["臺大大一女舍北側",5035,53,121.53436,25.01547,3.17,"大安區"],
+    ["臺科大側門(基隆路四段73巷)",4572,35,121.53967,25.01291,4.35,"大安區"],
+    ["基隆路二段159巷口",4115,14,121.55409,25.02561,9.80,"信義區"],
+    ["松勤莊敬路口",3877,15,121.56150,25.03203,8.62,"信義區"],
+    ["臺大電機二館東南側",3763,14,121.54247,25.01857,8.96,"大安區"],
+    ["新生農安街口",3647,15,121.52778,25.06493,8.10,"中山區"],
+    ["銘傳國小側門",3618,7,121.53549,25.01385,17.23,"大安區"],
+    ["臺大第二行政大樓南側",3489,27,121.53635,25.01603,4.31,"大安區"],
+    ["健康社會住宅",3375,20,121.56545,25.05433,5.63,"松山區"],
+    ["臺大農化新館西側",3313,10,121.53535,25.01627,11.04,"大安區"],
+    ["景美污水抽水站",2972,15,121.53637,25.01076,6.60,"文山區"],
+    ["師範大學公館校區",2882,14,121.53731,25.00792,6.86,"文山區"],
+    ["辛亥路一段30號前",2870,8,121.52982,25.01986,11.96,"大安區"],
+    ["西松高中地下停車場",2683,26,121.56551,25.05564,3.44,"松山區"],
+    ["羅斯福路三段245號前",2636,8,121.52989,25.01927,10.98,"大安區"],
+    ["捷運內湖站(2號出口)",2580,10,121.59454,25.08350,8.60,"內湖區"],
+    ["景興路42巷口",2360,12,121.54454,24.99696,6.56,"文山區"],
+    ["西松公園",2327,11,121.56407,25.05406,7.05,"松山區"],
+    ["內湖路一段288巷口",2235,20,121.56861,25.08202,3.73,"內湖區"],
+    ["西松高中",2178,14,121.56701,25.05492,5.19,"松山區"],
+    ["松江路372巷口",2111,15,121.53289,25.06304,4.69,"中山區"],
+    ["景興路177巷",2020,11,121.54479,24.99275,6.12,"文山區"],
+    ["瑞陽公園",1922,12,121.57961,25.07777,5.34,"內湖區"],
+    ["南京一江街口",1905,20,121.53171,25.05215,3.18,"中山區"],
+    ["臺大二號館",1891,10,121.53574,25.01699,6.30,"大安區"],
+    ["臺北市立美術館",1779,24,121.52291,25.06987,2.47,"中山區"],
+    ["臺大小小福西南側",1600,10,121.53686,25.01539,5.33,"大安區"],
+    ["大湖國小(大湖山莊街173巷口)",1466,19,121.60124,25.08780,2.57,"內湖區"],
+    ["瑞光路76巷口",1082,12,121.58125,25.07168,3.01,"內湖區"],
+    ["臺大四號館東北側",758,10,121.53781,25.01703,2.53,"大安區"],
+    ["樹德公園",661,14,121.51650,25.06647,1.57,"大同區"],
+    ["考試院",150,39,121.54984,24.98747,0.13,"文山區"],
+    ["南京新生路口(北側)",60,24,121.52768,25.05220,0.08,"中山區"]
+  ],
+  highStations: [
+    ["捷運公館站(2號出口)",39298,99,121.53438,25.01491,13.23,"大安區"],
+    ["捷運中山國中站",25569,61,121.54406,25.06106,13.97,"中山區"],
+    ["捷運科技大樓站",25564,28,121.54360,25.02605,30.43,"大安區"],
+    ["捷運圓山站(1號出口)",23027,81,121.52024,25.07133,9.48,"中山區"],
+    ["捷運東門站(5號出口)",22621,28,121.52962,25.03363,26.93,"大安區"],
+    ["捷運信義安和站(4號出口)",22101,49,121.55378,25.03305,15.03,"大安區"],
+    ["捷運芝山站(2號出口)_1",22062,62,121.52263,25.10336,11.86,"士林區"],
+    ["捷運永春站(2號出口)",21709,30,121.57538,25.04050,24.12,"信義區"],
+    ["捷運六張犁站",19635,64,121.55266,25.02397,10.23,"大安區"],
+    ["捷運南京三民站(1號出口)",17851,39,121.56360,25.05155,15.26,"松山區"],
+    ["臺大第一活動中心西南側",16716,48,121.53995,25.01761,11.61,"大安區"],
+    ["捷運行天宮站(3號出口)",16715,48,121.53330,25.05992,11.61,"中山區"],
+    ["松山車站",16404,70,121.57841,25.04890,7.81,"信義區"],
+    ["捷運象山站(2號出口)",16386,65,121.56974,25.03222,8.40,"信義區"],
+    ["捷運大安站(4號出口)",16073,16,121.54390,25.03320,33.49,"大安區"],
+    ["大稻埕碼頭",15228,52,121.50783,25.05662,9.76,"大同區"],
+    ["中華桂林路口",14899,34,121.50662,25.03771,14.61,"萬華區"],
+    ["捷運古亭站(6號出口)",14659,60,121.52217,25.02760,8.14,"大安區"],
+    ["捷運台北101/世貿站(2號出口)",14370,52,121.56157,25.03270,9.21,"信義區"],
+    ["捷運大安森林公園站(5號出口)",13373,15,121.53640,25.03336,29.72,"大安區"],
+    ["西本願寺廣場",13025,99,121.50769,25.04099,4.39,"萬華區"],
+    ["捷運後山埤站(2號出口)",12643,22,121.58184,25.04395,19.16,"信義區"],
+    ["捷運南京復興站(5號出口)",12637,68,121.54506,25.05168,6.19,"松山區"],
+    ["捷運北投站(1號出口)",12529,58,121.49862,25.13258,7.20,"北投區"],
+    ["捷運市政府站(3號出口)",12506,92,121.56789,25.04084,4.53,"信義區"],
+    ["捷運松江南京站(7號出口)",12353,75,121.53320,25.05246,5.49,"中山區"],
+    ["劍潭基河路口",12182,66,121.52490,25.08403,6.15,"士林區"],
+    ["中正運動中心",12110,40,121.51985,25.03786,10.09,"中正區"],
+    ["捷運北門站(3號出口)",12026,86,121.51040,25.04991,4.66,"大同區"],
+    ["捷運松山站(4號出口)",11866,19,121.57785,25.04987,20.82,"松山區"],
+    ["捷運中山站(5號出口)",11478,18,121.51938,25.05296,21.26,"大同區"],
+    ["捷運臺大醫院站(4號出口)",11219,60,121.51643,25.04297,6.23,"中正區"],
+    ["捷運南京復興站(7號出口)",11095,15,121.54478,25.05278,24.66,"松山區"],
+    ["捷運古亭站(3號出口)",10679,15,121.52359,25.02572,23.73,"大安區"],
+    ["福德公園",10413,35,121.58355,25.03841,9.92,"信義區"],
+    ["捷運明德站(3號出口)",10412,48,121.51841,25.11000,7.23,"北投區"],
+    ["捷運士林站(2號出口)",10293,30,121.52642,25.09343,11.44,"士林區"],
+    ["捷運南港展覽館站(5號出口)",10150,73,121.61669,25.05469,4.63,"南港區"],
+    ["捷運劍南路站(2號出口)",9839,40,121.55509,25.08475,8.20,"中山區"],
+    ["萬華火車站(D2廣場)",9700,42,121.50117,25.03394,7.70,"萬華區"],
+    ["捷運奇岩站(三合街)",9602,40,121.50099,25.12634,8.00,"北投區"],
+    ["台北花木批發市場",9214,40,121.54074,25.00402,7.68,"文山區"],
+    ["南港車站(市民大道)",9087,30,121.60656,25.05326,10.10,"南港區"],
+    ["捷運關渡站(1號出口)",8643,99,121.46712,25.12397,2.91,"北投區"],
+    ["捷運公館站(1號出口)",8570,12,121.53437,25.01453,23.81,"中正區"],
+    ["捷運港墘站(1號出口)",8528,23,121.57568,25.08004,12.36,"內湖區"],
+    ["捷運萬隆站(2號出口)",8404,18,121.53983,25.00144,15.56,"文山區"],
+    ["捷運文德站(2號出口)",8319,49,121.58464,25.07842,5.66,"內湖區"],
+    ["捷運昆陽站(1號出口)",7611,65,121.59238,25.05014,3.90,"南港區"],
+    ["捷運唭哩岸站(2號出口)",6827,48,121.50523,25.12087,4.74,"北投區"],
+    ["中山天母路口",6153,29,121.52964,25.11856,7.07,"士林區"],
+    ["景行公園",5846,15,121.54255,24.99279,12.99,"文山區"],
+    ["捷運景美站(2號出口)",5680,87,121.54124,24.99366,2.18,"文山區"],
+    ["捷運西湖站(2號出口)",4557,24,121.56716,25.08205,6.33,"內湖區"],
+    ["捷運東湖站(3號出口)",4472,30,121.61194,25.06701,4.97,"內湖區"],
+    ["捷運新北投站",3995,58,121.50339,25.13733,2.30,"北投區"],
+    ["中研公園",3994,54,121.61375,25.04697,2.47,"南港區"],
+    ["捷運辛亥站",3978,42,121.55684,25.00467,3.16,"文山區"],
+    ["天母運動公園",3811,62,121.53414,25.11633,2.05,"士林區"],
+    ["捷運葫洲站(1號出口)",4054,37,121.60796,25.07249,3.65,"內湖區"],
+    ["國立政治大學",3073,62,121.57726,24.98737,1.65,"文山區"],
+    ["社子島島頭公園",2688,22,121.46639,25.10893,4.07,"士林區"],
+    ["捷運動物園站",2602,57,121.57985,24.99873,1.52,"文山區"],
+    ["捷運大湖公園站(1號出口)",2487,24,121.60253,25.08383,3.45,"內湖區"],
+    ["舊莊區民活動中心",2791,40,121.61910,25.04139,2.33,"南港區"],
+    ["中和綠地",2653,30,121.49890,25.14190,2.95,"北投區"],
+    ["臺北市立景美女中",1950,25,121.55624,24.98058,2.60,"文山區"],
+    ["內溝溪生態展示館",311,16,121.62306,25.08722,0.65,"內湖區"],
+    ["故宮博物院",705,27,121.54788,25.09833,0.87,"士林區"],
+    ["貓空纜車動物園站",426,48,121.57603,24.99645,0.30,"文山區"],
+    ["關渡碼頭",5228,99,121.46228,25.12066,1.76,"北投區"]
+  ]
+};
+
+// ============ BEATDECK METADATA & SPINE ============
+const META = {
+  title: "熱門站點也更容易沒車嗎？ — 臺北市 YouBike 2.0 實證分析",
+  subtitle: "115-1 程式設計與統計軟體期末專題 ｜ 第 36 組（G36）",
+  lang: "zh-Hant",
+  speechRate: 3.7,
+  targetMinutes: 5.5,
+  brand: true,
+  spine: {
+    promise: "將「成功借出幾次」與「歷史上有沒有車可借」分開衡量，回答熱門站點是否真的更容易沒車。",
+    protagonist: "第 36 組（G36）：吳家旭、陽浩鈞、李宇澤、林晉全",
+    shape: "question → method → evidence → verification → boundary",
+    from: "以單一月租借總量誤判調度壓力",
+    to: "以容量標準化強度、無母數檢定、跨語言測試與嚴謹邊界呈現實證結論",
+    sections: [
+      { chapter: "01 ｜ 題目與動機", claim: "分離需求側總量／強度與供給側見車等級。", why: "establish question & boundary" },
+      { chapter: "02 ｜ 資料與方法", claim: "五份官方資料、兩個獨立來源與 99.77% 精確配對。", why: "transparent cleaning without guessing names" },
+      { chapter: "03 ｜ 展示與成果", claim: "平日雙峰、放假差跨零、中見車強度較高且十強僅三站重疊。", why: "core statistical and spatial evidence" },
+      { chapter: "04 ｜ 驗證與 AI 協作", claim: "16 項測試全過、Skill 三案例與 BUG-02/03 及 U01/U02 審查。", why: "prove reproducibility beyond AI self-report" },
+      { chapter: "05 ｜ 結論與限制", claim: "誠實揭露四項邊界，說明團隊分工與開源重現入口。", why: "ethical statistical reporting & ownership" }
+    ]
+  }
+};
+
+const MOTION = {
+  transition: { type: "cut" },
+  bridges: {
+    sweep: (ctx) => playSweepBridge(ctx),
+    dive: (ctx) => playDiveBridge(ctx),
+    horizon: (ctx) => playHorizonBridge(ctx)
+  },
+  relations: {
+    sweep: "new chapter",
+    dive: "a closer look",
+    horizon: "next page in the same chapter"
+  }
+};
+
+const BEATS = [
+  { id: "opening", chapter: "封面 ｜ 第 36 組（G36）", speaker: "吳家旭",
+    say: "大家好，我們是統計二年級第 36 組。我們分析 2026 年 6 月臺北市 YouBike 超過六百三十萬筆公開借車紀錄，檢驗熱門站點是不是真的比較容易沒車。",
+    note: "介紹組員與研究期間（2026年6月共30日，Python 3.12.16 + R 4.6.1）。", transition: "cut" },
+  { id: "motivation", chapter: "01 ｜ 題目與動機", speaker: "林晉全",
+    say: "我們把成功完成借車的需求側熱度，與官方見車見位等級的供給側分開衡量，同時清楚排除沒有歷史快照可支持的未來三十分鐘即時缺車預測。",
+    note: "說明月租借總量 vs 每車柱租借強度之定義差別。", transition: "sweep" },
+  { id: "pipeline", chapter: "02 ｜ 資料與方法（1/2）", speaker: "陽浩鈞",
+    say: "研究串接交通局、資訊局、民政局與人事總處共五份官方開放資料，透過 Python 分塊讀取七百三十五 MB 原始檔與嚴格鍵值整合，再交由 R 與 SciPy 進行推論與交叉核對。",
+    note: "強調兩個獨立來源設計與 SHA-256 驗證。", transition: "sweep" },
+  { id: "quality", chapter: "02 ｜ 資料與方法（2/2）", speaker: "陽浩鈞",
+    say: "依成功借車筆數計算，配對率高達百分之九十九點七七。剩餘十五個未配對站點多因官方匯出罕見字變成問號，我們選擇透明保留而不強制猜測修補。",
+    note: "提及保留 _1/_2 後綴與不對 00 分鐘紀錄整列去重。", transition: "horizon" },
+  { id: "volume-hourly", chapter: "03 ｜ 展示與成果（1/4）", speaker: "林晉全",
+    say: "進入實證成果。單月租借量由捷運公館二號出口以三萬九千兩百九十八次居冠；將每小時除以各自天數後，辦公日早晚雙峰鮮明，放假日則呈現午後單峰。",
+    note: "左圖橫條動畫、右圖 24 小時折線依序繪製。", transition: "sweep" },
+  { id: "daily-welch", chapter: "03 ｜ 展示與成果（2/4）", speaker: "林晉全",
+    say: "以三十個日曆日為樣本，放假日日均雖然少了兩萬四千六百九十四次，但 Welch t 檢定、七天區塊重抽樣與 Newey-West 模型區間全數包含零，單月資料不足以斷言日別穩定差異。",
+    note: "點出 06/05 週五低谷 78,462 次與金色放假日標記。", transition: "horizon" },
+  { id: "supply-map", chapter: "03 ｜ 展示與成果（3/4）", speaker: "吳家旭",
+    say: "配對一千七百四十七站見車等級後，四十二個中見車站點的每車柱強度中位數達六點四三，顯著高於高見車組的三點四八，地圖上集中於臺大公館、松山民生與萬華生活圈。",
+    note: "右側臺北地圖可滑鼠移入顯示各站明細。", transition: "dive" },
+  { id: "overlap-flip", chapter: "03 ｜ 展示與成果（4/4）", speaker: "吳家旭",
+    say: "將總量改為每車柱強度後，榜單劇烈洗牌，前十名竟然只有科技大樓、東門五號出口與永春二號出口三站重疊，並完整整合至可離線操作的單檔儀表板。",
+    note: "右上按鈕可隨時切換「月租借總量」與「每車柱強度」觀察排名跳動。", transition: "dive" },
+  { id: "testing-skill", chapter: "04 ｜ 驗證與 AI 協作（1/2）", speaker: "李宇澤",
+    say: "在驗證層面，我們設計十六項自動測試全數通過，並用同一支資料品質檢查 Skill 實測正常案例與重複 ID、非數值容量兩種異常反例，確實擋下髒資料。",
+    note: "強調 R 與 Python SciPy 容差達 1e-9 / 1e-10。", transition: "sweep" },
+  { id: "audit-rerun", chapter: "04 ｜ 驗證與 AI 協作（2/2）", speaker: "李宇澤",
+    say: "Prompt 評量從二分修訂至十分；真人審查也揪出 BUG-03 三十九站未滿三十天的分母偏差並補齊敏感度分析，最後完成空白環境重跑誤差為零與試用者介面修正。",
+    note: "說明 commit ff5c4584 與 U01/U02 驗證紀錄。", transition: "horizon" },
+  { id: "conclusions", chapter: "05 ｜ 結論與限制（1/2）", speaker: "吳家旭",
+    say: "總結三項發現並誠實揭露四項限制：我們只有六月單月、缺乏未滿足需求與分鐘級資料，因此將結果定位為探索性關聯，嚴守統計倫理邊界。",
+    note: "呼應 ASA 統計倫理準則與未來延伸方向。", transition: "sweep" },
+  { id: "team-entry", chapter: "05 ｜ 結論與限制（2/2）", speaker: "吳家旭",
+    say: "以上是第 36 組的團隊分工與交叉審查紀錄，所有程式碼、測試與離線儀表板皆已開源於 GitHub，歡迎現場點開右下角站點快查提問。",
+    note: "可點擊「Q&A 站點實測快查」開啟各行政區即時查詢表。", transition: "horizon" }
+];
+
+// ============ RUNTIME ENGINE (window.__beatdeck v1.0) ============
+const params = new URLSearchParams(location.search);
+const isStill = params.has('still');
+const isVideo = params.has('video');
+const isBare = params.has('bare');
+if (isStill) document.body.classList.add('is-still');
+if (isVideo) document.body.classList.add('is-video');
+if (isBare) document.body.classList.add('is-bare');
+
+const stage = document.getElementById('stage');
+function fitStage() {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const s = Math.min(vw / 1920, vh / 1080);
+  stage.style.transform = `translate(${(vw - 1920 * s) / 2}px, ${(vh - 1080 * s) / 2}px) scale(${s})`;
+}
+window.addEventListener('resize', fitStage);
+fitStage();
+
+const scenes = Array.from(document.querySelectorAll('.scene'));
+const railChapter = document.getElementById('rail-chapter');
+const railCounter = document.getElementById('rail-counter');
+const railProg = document.querySelector('#rail-progress i');
+const subtitleEl = document.getElementById('subtitle');
+
+let currentIdx = 0;
+let activeTimers = [];
+let activeAnims = [];
+let playingTimer = null;
+let isPlaying = false;
+
+function clearChoreo() {
+  activeTimers.forEach(id => clearTimeout(id));
+  activeTimers = [];
+  activeAnims.forEach(a => { try { a.cancel(); } catch(_){} });
+  activeAnims = [];
+}
+
+function at(ms, fn, opts = {}) {
+  if (isStill) { if (!opts.liveOnly) fn(); return; }
+  activeTimers.push(setTimeout(fn, ms));
+}
+
+function animateEl(el, kf, opts) {
+  if (!el) return;
+  if (isStill) {
+    const last = Array.isArray(kf) ? kf[kf.length - 1] : kf;
+    if (last.opacity !== undefined) el.style.opacity = last.opacity;
+    if (last.transform !== undefined) el.style.transform = last.transform;
+    return;
+  }
+  const a = el.animate(kf, { fill: 'both', easing: 'cubic-bezier(0.16,1,0.3,1)', ...opts });
+  activeAnims.push(a);
+  return a;
+}
+
+function unveil(els, opts = {}) {
+  const list = els instanceof NodeList || Array.isArray(els) ? Array.from(els) : [els];
+  const delay = opts.delay || 0, each = opts.each || 85, dur = opts.duration || 680;
+  list.forEach((el, i) => {
+    if (!el) return;
+    animateEl(el, [
+      { opacity: 0, transform: 'translateY(16px)' },
+      { opacity: 1, transform: 'translateY(0px)' }
+    ], { duration: dur, delay: delay + i * each });
+  });
+}
+
+function countUp(el, target, dur = 1150, opts = {}) {
+  if (!el) return;
+  const dec = opts.decimals || 0, suf = opts.suffix || '', pre = opts.prefix || '', from = opts.from || 0;
+  const fmt = v => pre + v.toLocaleString('zh-TW', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf;
+  if (isStill) { el.textContent = fmt(target); return; }
+  const start = performance.now() + (opts.delay || 0);
+  function tick(now) {
+    if (now < start) { requestAnimationFrame(tick); return; }
+    const p = Math.min(1, (now - start) / dur);
+    const e = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmt(from + (target - from) * e);
+    if (p < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+function drawPath(pathEl, dur = 1000, delay = 100) {
+  if (!pathEl) return;
+  const len = pathEl.getTotalLength();
+  pathEl.style.strokeDasharray = len;
+  if (isStill) { pathEl.style.strokeDashoffset = 0; return; }
+  pathEl.style.strokeDashoffset = len;
+  at(delay, () => {
+    const a = pathEl.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], {
+      duration: dur, fill: 'both', easing: 'cubic-bezier(0.16,1,0.3,1)'
+    });
+    activeAnims.push(a);
+  });
+}
+
+function playSweepBridge({ fromScene, toScene }) {
+  const sweep = document.getElementById('bridge-sweep');
+  toScene.classList.add('is-active');
+  if (isStill) { if (fromScene) fromScene.classList.remove('is-active'); return; }
+  if (fromScene && fromScene !== toScene) {
+    fromScene.classList.add('is-leaving');
+    fromScene.animate([{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, transform: 'translateX(-36px)' }],
+      { duration: 380, easing: 'cubic-bezier(0.16,1,0.3,1)', fill: 'both', id: 'bd-change' });
+    setTimeout(() => fromScene.classList.remove('is-active', 'is-leaving'), 390);
+  }
+  toScene.animate([{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 1, transform: 'translateX(0)' }],
+    { duration: 500, delay: 70, easing: 'cubic-bezier(0.16,1,0.3,1)', fill: 'both', id: 'bd-change' });
+  sweep.animate([
+    { opacity: 0, transform: 'translateX(-100%)' },
+    { opacity: 1, offset: 0.35 },
+    { opacity: 0, transform: 'translateX(100%)' }
+  ], { duration: 580, easing: 'cubic-bezier(0.65,0,0.35,1)', id: 'bd-change' });
+}
+
+function playHorizonBridge({ fromScene, toScene, dir }) {
+  toScene.classList.add('is-active');
+  if (isStill) { if (fromScene) fromScene.classList.remove('is-active'); return; }
+  const sign = dir >= 0 ? 1 : -1;
+  if (fromScene && fromScene !== toScene) {
+    fromScene.classList.add('is-leaving');
+    fromScene.animate([{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, transform: `translateX(${-52 * sign}px)` }],
+      { duration: 380, easing: 'cubic-bezier(0.16,1,0.3,1)', fill: 'both', id: 'bd-change' });
+    setTimeout(() => fromScene.classList.remove('is-active', 'is-leaving'), 390);
+  }
+  toScene.animate([{ opacity: 0, transform: `translateX(${52 * sign}px)` }, { opacity: 1, transform: 'translateX(0)' }],
+    { duration: 480, easing: 'cubic-bezier(0.16,1,0.3,1)', fill: 'both', id: 'bd-change' });
+}
+
+function playDiveBridge({ fromScene, toScene }) {
+  toScene.classList.add('is-active');
+  if (isStill) { if (fromScene) fromScene.classList.remove('is-active'); return; }
+  if (fromScene && fromScene !== toScene) {
+    fromScene.classList.add('is-leaving');
+    fromScene.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.035)' }],
+      { duration: 360, easing: 'cubic-bezier(0.16,1,0.3,1)', fill: 'both', id: 'bd-change' });
+    setTimeout(() => fromScene.classList.remove('is-active', 'is-leaving'), 370);
+  }
+  toScene.animate([{ opacity: 0, transform: 'scale(0.965)' }, { opacity: 1, transform: 'scale(1)' }],
+    { duration: 480, easing: 'cubic-bezier(0.16,1,0.3,1)', fill: 'both', id: 'bd-change' });
+}
+
+// ============ CHART BUILDERS (Light Editorial Palette) ============
+// Beat 5 Left: Top 10 Volume Horizontal Bars
+function renderVol10Chart() {
+  const svg = document.getElementById('vol10-svg');
+  svg.innerHTML = '';
+  const W = 800, H = 500, padL = 228, padR = 68, padT = 20, padB = 56;
+  const maxX = 41000;
+  const xAt = v => padL + (v / maxX) * (W - padL - padR);
+  const rowH = (H - padT - padB) / 10;
+
+  [0, 10000, 20000, 30000, 40000].forEach(v => {
+    const x = xAt(v);
+    svg.innerHTML += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="#ECEAE2"/>`;
+    svg.innerHTML += `<text x="${x}" y="${H - padB + 22}" text-anchor="middle" class="axis-text">${v.toLocaleString()}</text>`;
+  });
+  svg.innerHTML += `<text x="${(padL + W - padR)/2}" y="${H - 8}" text-anchor="middle" class="axis-text">借車次數（次／月）</text>`;
+
+  DATA.topVolume.forEach((st, i) => {
+    const y = padT + i * rowH + 6;
+    const h = rowH - 12;
+    const w = xAt(st.rent) - padL;
+    const fill = i === 0 ? '#0B463F' : '#087F83';
+    svg.innerHTML += `<text x="${padL - 12}" y="${y + h/2 + 5}" text-anchor="end" fill="#142B3A" font-size="14.5" font-weight="${i<3?700:500}">${st.name}</text>`;
+    svg.innerHTML += `<rect class="vbar" data-w="${w.toFixed(1)}" x="${padL}" y="${y}" width="${isStill?w.toFixed(1):0}" height="${h}" rx="3" fill="${fill}"/>`;
+    svg.innerHTML += `<text class="vval" x="${padL + w + 8}" y="${y + h/2 + 5}" fill="#5A6B75" font-size="13.5" font-weight="600" opacity="${isStill?1:0}">${st.rent.toLocaleString()}</text>`;
+  });
+
+  if (!isStill) {
+    svg.querySelectorAll('.vbar').forEach((r, i) => {
+      at(80 + i * 45, () => {
+        r.style.transition = 'width 0.7s cubic-bezier(0.16,1,0.3,1)';
+        r.setAttribute('width', r.dataset.w);
+      });
+    });
+    svg.querySelectorAll('.vval').forEach((t, i) => {
+      animateEl(t, [{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 320 + i * 45 });
+    });
+  }
+}
+
+// Beat 5 Right: 24-hour Office vs Holiday
+function renderHourlyChart() {
+  const svg = document.getElementById('hourly-svg');
+  svg.innerHTML = '';
+  const W = 800, H = 500, padL = 74, padR = 28, padT = 36, padB = 56;
+  const maxY = 22500;
+  const xAt = h => padL + (h / 23) * (W - padL - padR);
+  const yAt = v => padT + (H - padT - padB) * (1 - v / maxY);
+
+  [0, 5000, 10000, 15000, 20000].forEach(val => {
+    const y = yAt(val);
+    svg.innerHTML += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#ECEAE2"/>`;
+    svg.innerHTML += `<text x="${padL - 10}" y="${y + 5}" text-anchor="end" class="axis-text">${val.toLocaleString()}</text>`;
+  });
+  for (let h = 0; h < 24; h += 2) {
+    svg.innerHTML += `<text x="${xAt(h)}" y="${H - padB + 22}" text-anchor="middle" class="axis-text">${h}</text>`;
+  }
+  svg.innerHTML += `<text x="${(padL + W - padR)/2}" y="${H - 8}" text-anchor="middle" class="axis-text">借車時間（小時）</text>`;
+
+  const mkPath = arr => arr.map((v, i) => (i === 0 ? 'M' : 'L') + xAt(i).toFixed(1) + ',' + yAt(v).toFixed(1)).join(' ');
+  svg.innerHTML += `<path id="hr-hol" d="${mkPath(DATA.hourlyHoliday)}" fill="none" stroke="#CA8A27" stroke-width="3.5" stroke-linecap="round"/>`;
+  svg.innerHTML += `<path id="hr-off" d="${mkPath(DATA.hourlyOffice)}" fill="none" stroke="#087F83" stroke-width="3.5" stroke-linecap="round"/>`;
+
+  let ptsHtml = '<g class="hr-pts" opacity="0">';
+  DATA.hourlyOffice.forEach((v, i) => { ptsHtml += `<circle cx="${xAt(i)}" cy="${yAt(v)}" r="4" fill="#087F83"/>`; });
+  DATA.hourlyHoliday.forEach((v, i) => { ptsHtml += `<circle cx="${xAt(i)}" cy="${yAt(v)}" r="4" fill="#CA8A27"/>`; });
+  ptsHtml += `
+    <line x1="${W - 220}" y1="16" x2="${W - 190}" y2="16" stroke="#087F83" stroke-width="3.5"/><circle cx="${W - 205}" cy="16" r="4" fill="#087F83"/><text x="${W - 182}" y="21" class="axis-text" fill="#142B3A">辦公日（21天）</text>
+    <line x1="${W - 220}" y1="40" x2="${W - 190}" y2="40" stroke="#CA8A27" stroke-width="3.5"/><circle cx="${W - 205}" cy="40" r="4" fill="#CA8A27"/><text x="${W - 182}" y="45" class="axis-text" fill="#142B3A">放假日（9天）</text>
+  </g>`;
+  svg.innerHTML += ptsHtml;
+
+  drawPath(svg.querySelector('#hr-off'), 1000, 100);
+  drawPath(svg.querySelector('#hr-hol'), 1000, 240);
+  animateEl(svg.querySelector('.hr-pts'), [{ opacity: 0 }, { opacity: 1 }], { duration: 550, delay: 780 });
+}
+
+// Beat 6 Left: 30-day trend
+function renderDailyChart() {
+  const svg = document.getElementById('daily-svg');
+  svg.innerHTML = '';
+  const W = 800, H = 440, padL = 70, padR = 26, padT = 30, padB = 56;
+  const maxY = 330000;
+  const xAt = i => padL + (i / (DATA.daily.length - 1)) * (W - padL - padR);
+  const yAt = v => padT + (H - padT - padB) * (1 - v / maxY);
+
+  [100000, 150000, 200000, 250000, 300000].forEach(val => {
+    const y = yAt(val);
+    svg.innerHTML += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#ECEAE2"/>`;
+    svg.innerHTML += `<text x="${padL - 10}" y="${y + 5}" text-anchor="end" class="axis-text">${val/1000}</text>`;
+  });
+  svg.innerHTML += `<text x="18" y="${(padT + H - padB)/2}" transform="rotate(-90 18 ${(padT + H - padB)/2})" text-anchor="middle" class="axis-text">借車次數（千次／日）</text>`;
+
+  let d = '';
+  DATA.daily.forEach((row, i) => {
+    d += (i === 0 ? 'M' : 'L') + xAt(i).toFixed(1) + ',' + yAt(row[3]).toFixed(1) + ' ';
+  });
+  svg.innerHTML += `<path id="daily-line" d="${d}" fill="none" stroke="#087F83" stroke-width="3.2" stroke-linecap="round"/>`;
+
+  DATA.daily.forEach((row, i) => {
+    const x = xAt(i), y = yAt(row[3]), isHol = row[2] === 1;
+    if ([0, 4, 8, 12, 16, 20, 24, 28].includes(i)) {
+      svg.innerHTML += `<text x="${x}" y="${H - 22}" text-anchor="middle" class="axis-text" font-size="14">${row[0]}</text>`;
+    }
+    svg.innerHTML += `<circle class="daily-pt" cx="${x}" cy="${y}" r="${isHol ? 6 : 4}" fill="${isHol ? '#CA8A27' : '#087F83'}" stroke="#FFFFFF" stroke-width="1.5" opacity="0"/>`;
+  });
+
+  svg.innerHTML += `
+    <g class="daily-anno" opacity="0">
+      <circle cx="${W - 140}" cy="18" r="6" fill="#CA8A27"/>
+      <text x="${W - 128}" y="23" class="axis-text" fill="#142B3A">官方放假日</text>
+      <text x="${xAt(4) + 12}" y="${yAt(78462) + 5}" class="anno-text" fill="#D95B2B">06/05 78,462</text>
+    </g>`;
+
+  drawPath(svg.querySelector('#daily-line'), 1100, 100);
+  svg.querySelectorAll('.daily-pt').forEach((pt, idx) => {
+    animateEl(pt, [{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 180 + idx * 24 });
+  });
+  animateEl(svg.querySelector('.daily-anno'), [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 820 });
+}
+
+// Beat 6 Right: 95% CI Comparison
+function renderCIChart() {
+  const svg = document.getElementById('ci-svg');
+  svg.innerHTML = '';
+  const W = 800, H = 440, padL = 175, padR = 40, padT = 56, padB = 68;
+  const minX = -82000, maxX = 38000;
+  const xAt = v => padL + ((v - minX) / (maxX - minX)) * (W - padL - padR);
+
+  const xz = xAt(0);
+  [-80000, -60000, -40000, -20000, 0, 20000].forEach(v => {
+    const x = xAt(v);
+    svg.innerHTML += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="#ECEAE2"/>`;
+    svg.innerHTML += `<text x="${x}" y="${H - padB + 26}" text-anchor="middle" class="axis-text">${v/1000}</text>`;
+  });
+  svg.innerHTML += `<line x1="${xz}" y1="${padT - 10}" x2="${xz}" y2="${H - padB}" stroke="#9AA8A3" stroke-width="2" stroke-dasharray="6 5"/>`;
+  svg.innerHTML += `<text x="${(padL + W - padR)/2}" y="${H - 12}" text-anchor="middle" class="axis-text">放假日減辦公日的平均差（千次／日）</text>`;
+
+  const rows = [
+    { label: "7 天區塊重抽樣", lo: -76166, hi: 31147, est: -24694, color: "#CA8A27", y: 150 },
+    { label: "Welch t 區間", lo: -71348, hi: 21959, est: -24694, color: "#087F83", y: 280 }
+  ];
+  rows.forEach((r, i) => {
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.innerHTML = `
+      <text x="${padL - 16}" y="${r.y + 6}" text-anchor="end" fill="#142B3A" font-size="18" font-weight="700">${r.label}</text>
+      <line x1="${xAt(r.lo)}" y1="${r.y}" x2="${xAt(r.hi)}" y2="${r.y}" stroke="${r.color}" stroke-width="4" stroke-linecap="round"/>
+      <line x1="${xAt(r.lo)}" y1="${r.y - 12}" x2="${xAt(r.lo)}" y2="${r.y + 12}" stroke="${r.color}" stroke-width="2.5"/>
+      <line x1="${xAt(r.hi)}" y1="${r.y - 12}" x2="${xAt(r.hi)}" y2="${r.y + 12}" stroke="${r.color}" stroke-width="2.5"/>
+      <circle cx="${xAt(r.est)}" cy="${r.y}" r="8" fill="${r.color}" stroke="#FFFFFF" stroke-width="2"/>
+      <text x="${xAt(r.lo)}" y="${r.y - 18}" text-anchor="middle" class="axis-text">${(r.lo/1000).toFixed(1)}k</text>
+      <text x="${xAt(r.hi)}" y="${r.y - 18}" text-anchor="middle" class="axis-text">+${(r.hi/1000).toFixed(1)}k</text>`;
+    svg.appendChild(g);
+    animateEl(g, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 600, delay: 160 + i * 200 });
+  });
+}
+
+// Beat 7 Left: Mann-Whitney Boxplot + all 42 medium dots
+function renderMWChart() {
+  const svg = document.getElementById('mw-svg');
+  svg.innerHTML = '';
+  const W = 800, H = 490, padL = 74, padR = 30, padT = 30, padB = 56;
+  const maxY = 23.5;
+  const yAt = v => padT + (H - padT - padB) * (1 - v / maxY);
+
+  [0, 5, 10, 15, 20].forEach(v => {
+    const y = yAt(v);
+    svg.innerHTML += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#ECEAE2"/>`;
+    svg.innerHTML += `<text x="${padL - 10}" y="${y + 5}" text-anchor="end" class="axis-text">${v}</text>`;
+  });
+  svg.innerHTML += `<text x="20" y="${H/2}" transform="rotate(-90 20 ${H/2})" text-anchor="middle" class="axis-text">借車次數／車柱／日</text>`;
+
+  const hx = 260, mx = 560;
+  svg.innerHTML += `
+    <g class="mw-box">
+      <line x1="${hx}" y1="${yAt(0.0)}" x2="${hx}" y2="${yAt(11.13)}" stroke="#142B3A" stroke-width="2"/>
+      <line x1="${hx - 24}" y1="${yAt(11.13)}" x2="${hx + 24}" y2="${yAt(11.13)}" stroke="#142B3A" stroke-width="2"/>
+      <line x1="${hx - 24}" y1="${yAt(0.0)}" x2="${hx + 24}" y2="${yAt(0.0)}" stroke="#142B3A" stroke-width="2"/>
+      <rect x="${hx - 56}" y="${yAt(5.72)}" width="112" height="${yAt(2.06) - yAt(5.72)}" fill="rgba(8,127,131,0.28)" stroke="#142B3A" stroke-width="2"/>
+      <line x1="${hx - 56}" y1="${yAt(3.48)}" x2="${hx + 56}" y2="${yAt(3.48)}" stroke="#0B463F" stroke-width="3.5"/>
+      <text x="${hx}" y="${H - 18}" text-anchor="middle" fill="#142B3A" font-size="18" font-weight="700">高見車 (n=1,705)</text>
+    </g>
+    <g class="mw-box">
+      <line x1="${mx}" y1="${yAt(0.08)}" x2="${mx}" y2="${yAt(17.23)}" stroke="#142B3A" stroke-width="2"/>
+      <line x1="${mx - 24}" y1="${yAt(17.23)}" x2="${mx + 24}" y2="${yAt(17.23)}" stroke="#142B3A" stroke-width="2"/>
+      <line x1="${mx - 24}" y1="${yAt(0.08)}" x2="${mx + 24}" y2="${yAt(0.08)}" stroke="#142B3A" stroke-width="2"/>
+      <rect x="${mx - 56}" y="${yAt(9.77)}" width="112" height="${yAt(3.87) - yAt(9.77)}" fill="rgba(217,91,43,0.24)" stroke="#142B3A" stroke-width="2"/>
+      <line x1="${mx - 56}" y1="${yAt(6.43)}" x2="${mx + 56}" y2="${yAt(6.43)}" stroke="#D95B2B" stroke-width="3.5"/>
+      <text x="${mx}" y="${H - 18}" text-anchor="middle" fill="#D95B2B" font-size="18" font-weight="700">中見車 (n=42)</text>
+    </g>`;
+
+  DATA.mediumStations.forEach((s, i) => {
+    const jitter = ((i * 37) % 100 - 50) * 0.8;
+    const cx = mx + jitter;
+    const cy = yAt(s[5]);
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', 4.2);
+    c.setAttribute('fill', '#CA8A27'); c.setAttribute('fill-opacity', '0.88');
+    c.setAttribute('stroke', '#FFFFFF'); c.setAttribute('stroke-width', '1');
+    svg.appendChild(c);
+    animateEl(c, [{ opacity: 0, transform: 'scale(0.3)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 320, delay: 180 + i * 14 });
+  });
+}
+
+// Beat 7 Right: Taipei Map Canvas (light paper editorial rendering)
+const mapPts = [];
+function drawTaipeiMap(progress = 1) {
+  const canvas = document.getElementById('taipei-canvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const minLon = 121.455, maxLon = 121.635, minLat = 24.972, maxLat = 25.150;
+  const proj = (lon, lat) => [
+    46 + ((lon - minLon) / (maxLon - minLon)) * (W - 92),
+    H - 40 - ((lat - minLat) / (maxLat - minLat)) * (H - 80)
+  ];
+
+  // Subtle river channels
+  ctx.save();
+  ctx.strokeStyle = 'rgba(8,127,131,0.14)';
+  ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  [[121.500,25.008],[121.498,25.035],[121.506,25.056],[121.495,25.085],[121.468,25.115]].forEach(([x,y],i)=>{
+    const [px,py] = proj(x,y); i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+  });
+  ctx.stroke();
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  [[121.472,25.112],[121.515,25.088],[121.552,25.076],[121.582,25.057],[121.622,25.061]].forEach(([x,y],i)=>{
+    const [px,py] = proj(x,y); i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+  });
+  ctx.stroke();
+  ctx.restore();
+
+  const labels = [
+    ["北投",121.495,25.134],["士林",121.525,25.102],["內湖",121.588,25.078],
+    ["中山",121.535,25.065],["大同",121.513,25.061],["松山",121.559,25.055],
+    ["南港",121.608,25.050],["中正",121.518,25.034],["萬華",121.498,25.030],
+    ["大安",121.541,25.025],["信義",121.570,25.034],["文山",121.556,24.990]
+  ];
+  ctx.fillStyle = 'rgba(90,107,117,0.45)';
+  ctx.font = '600 13px "PingFang TC", "Noto Sans TC", sans-serif';
+  ctx.textAlign = 'center';
+  labels.forEach(([name, lon, lat]) => {
+    const [px, py] = proj(lon, lat);
+    ctx.fillText(name, px, py);
+  });
+
+  mapPts.length = 0;
+  DATA.highStations.forEach(s => {
+    const [px, py] = proj(s[3], s[4]);
+    ctx.beginPath(); ctx.arc(px, py, 3.8, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(8,127,131,0.38)'; ctx.fill();
+    mapPts.push({ px, py, r: 7, s, cat: '高' });
+  });
+
+  const showN = Math.ceil(DATA.mediumStations.length * progress);
+  for (let i = 0; i < showN; i++) {
+    const s = DATA.mediumStations[i];
+    const [px, py] = proj(s[3], s[4]);
+    ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(217,91,43,0.16)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(px, py, 5.2, 0, Math.PI * 2);
+    ctx.fillStyle = '#D95B2B'; ctx.fill();
+    ctx.lineWidth = 1.4; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
+    mapPts.push({ px, py, r: 10, s, cat: '中' });
+  }
+
+  if (progress > 0.75) {
+    const [cx, cy] = proj(121.539, 25.018);
+    ctx.strokeStyle = 'rgba(217,91,43,0.65)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#D95B2B'; ctx.font = '700 13px "PingFang TC", "Noto Sans TC", sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('大安區群聚 (16 站)', cx + 38, cy + 5);
+  }
+}
+
+document.getElementById('taipei-canvas').addEventListener('mousemove', (e) => {
+  const canvas = e.currentTarget;
+  const rect = canvas.getBoundingClientRect();
+  const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+  const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+  let hit = null, bestD = 16;
+  for (let i = mapPts.length - 1; i >= 0; i--) {
+    const d = Math.hypot(mapPts[i].px - x, mapPts[i].py - y);
+    if (d < bestD) { bestD = d; hit = mapPts[i]; }
+  }
+  const tip = document.getElementById('map-tooltip');
+  if (hit) {
+    const s = hit.s;
+    tip.innerHTML = `<strong>${s[0]}</strong>（${s[6]} · ${hit.cat}見車）<br>月借 ${s[1].toLocaleString('zh-TW')} 次 ｜ ${s[2]} 柱 ｜ <strong>${s[5].toFixed(2)}</strong> 次/柱/日`;
+    tip.style.left = Math.min(480, hit.px + 12) + 'px';
+    tip.style.top = Math.max(8, hit.py - 28) + 'px';
+    tip.style.opacity = '1';
+  } else {
+    tip.style.opacity = '0';
+  }
+});
+
+// Beat 8 Interactive Rank Flip Board
+let flipRowsMap = null;
+function initFlipBoard() {
+  const board = document.getElementById('board-flip');
+  board.innerHTML = '';
+  flipRowsMap = new Map();
+  const seen = new Set(), all = [];
+  DATA.topVolume.forEach(s => { if (!seen.has(s.name)) { seen.add(s.name); all.push(s); } });
+  DATA.topIntensity.forEach(s => { if (!seen.has(s.name)) { seen.add(s.name); all.push(s); } });
+
+  all.forEach(st => {
+    const row = document.createElement('div');
+    row.className = 'rank-row';
+    const badge = st.overlap ? `<span class="overlap-pill">雙榜重疊</span>` : (st.cat === '中' ? `<span class="med-pill">中見車</span>` : '');
+    row.innerHTML = `
+      <div class="rank-pos"></div>
+      <div class="rank-name">${st.name}${badge}</div>
+      <div class="rank-track"><div class="rank-fill"></div></div>
+      <div class="rank-val"></div>`;
+    board.appendChild(row);
+    flipRowsMap.set(st.name, { row, st });
+  });
+}
+
+function setFlipMode(mode) {
+  if (!flipRowsMap) initFlipBoard();
+  document.querySelectorAll('#flip-switch button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  const targetList = mode === 'vol' ? DATA.topVolume : DATA.topIntensity;
+  const maxVal = mode === 'vol' ? 40000 : 35;
+
+  flipRowsMap.forEach(({ row, st }) => {
+    const idx = targetList.findIndex(x => x.name === st.name);
+    if (idx === -1) {
+      row.style.opacity = '0'; row.style.pointerEvents = 'none';
+      row.style.transform = `translateY(${10 * 50}px)`;
+    } else {
+      row.style.opacity = '1'; row.style.pointerEvents = 'auto';
+      row.style.transform = `translateY(${idx * 50}px)`;
+      row.classList.toggle('is-top3', idx < 3);
+      row.querySelector('.rank-pos').textContent = String(idx + 1).padStart(2, '0');
+      const fill = row.querySelector('.rank-fill');
+      const val = mode === 'vol' ? st.rent : st.int;
+      fill.style.width = ((val / maxVal) * 100).toFixed(1) + '%';
+      fill.style.background = st.cat === '中' ? 'var(--terra)' : (st.overlap ? 'var(--amber)' : 'var(--teal)');
+      row.querySelector('.rank-val').innerHTML = mode === 'vol'
+        ? `${st.rent.toLocaleString('zh-TW')} 次 <span class="rank-meta">${st.cap}柱</span>`
+        : `${st.int.toFixed(2)} 次/柱/日 <span class="rank-meta">${st.cap}柱</span>`;
+    }
+  });
+}
+
+document.querySelectorAll('#flip-switch button').forEach(btn => {
+  btn.addEventListener('click', (e) => { e.stopPropagation(); setFlipMode(btn.dataset.mode); });
+});
+
+// Beat 9 test ledger chips
+(function initTestLedger(){
+  const host = document.getElementById('test-ledger');
+  for (let i = 1; i <= 16; i++) {
+    const s = document.createElement('span');
+    s.textContent = `T${String(i).padStart(2,'0')}`;
+    s.style.cssText = 'padding:4px 9px;border-radius:6px;font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:700;background:#E4F0EC;color:#0B463F;border:1px solid rgba(11,70,63,0.22)';
+    host.appendChild(s);
+  }
+})();
+
+// Q&A Interactive Explorer
+function initExplorer() {
+  const chips = document.getElementById('exp-chips');
+  const tbody = document.getElementById('exp-tbody');
+  const summary = document.getElementById('exp-summary');
+  const all = [...DATA.mediumStations.map(s => ({ n:s[0], r:s[1], c:s[2], i:s[5], d:s[6], cat:'中' })),
+               ...DATA.highStations.map(s => ({ n:s[0], r:s[1], c:s[2], i:s[5], d:s[6], cat:'高' }))];
+  const dists = ['中見車全部','強度最高','大安區','中正區','萬華區','信義區','松山區','中山區','內湖區','文山區'];
+  let active = '中見車全部';
+
+  function render() {
+    chips.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.d === active));
+    let rows;
+    if (active === '中見車全部') {
+      rows = all.filter(x => x.cat === '中').sort((a,b) => b.i - a.i);
+      summary.textContent = `42 座中見車站點（顯示強度前 8 名）`;
+    } else if (active === '強度最高') {
+      rows = [...all].sort((a,b) => b.i - a.i);
+      summary.textContent = `精選站點強度排行（次／柱／日）`;
+    } else {
+      rows = all.filter(x => x.d === active).sort((a,b) => b.i - a.i);
+      summary.textContent = `${active} 代表站點（依每柱強度排序）`;
+    }
+    tbody.innerHTML = rows.slice(0, 8).map(x => `
+      <tr>
+        <td>${x.n}</td><td>${x.d}</td>
+        <td class="num">${x.r.toLocaleString('zh-TW')}</td><td class="num">${x.c}</td>
+        <td class="num" style="color:${x.cat==='中'?'var(--terra)':'var(--teal)'};font-weight:700">${x.i.toFixed(2)}</td>
+        <td><span style="color:${x.cat==='中'?'var(--terra)':'var(--teal)'};font-weight:700">${x.cat}</span></td>
+      </tr>`).join('');
+  }
+
+  chips.innerHTML = dists.map(d => `<button type="button" class="chip" data-d="${d}">${d}</button>`).join('');
+  chips.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', (e) => { e.stopPropagation(); active = btn.dataset.d; render(); });
+  });
+  render();
+}
+initExplorer();
+
+const qaModal = document.getElementById('qa-modal');
+document.getElementById('btn-open-qa').addEventListener('click', (e) => { e.stopPropagation(); qaModal.classList.add('open'); });
+document.getElementById('btn-close-qa').addEventListener('click', (e) => { e.stopPropagation(); qaModal.classList.remove('open'); });
+qaModal.addEventListener('click', (e) => { if (e.target === qaModal) qaModal.classList.remove('open'); });
+
+// ============ CHOREOGRAPHY FOR ALL 12 BEATS ============
+const CHOREO = {
+  opening(scene) {
+    unveil(scene.querySelectorAll('.cover-course, .cover-title, .cover-sub, .cover-meta, .cover-hero-box, .kpi-box'), { each: 65 });
+    countUp(document.getElementById('hero-total'), 6309401, 1250, { delay: 100 });
+  },
+  motivation(scene) {
+    unveil(scene.querySelectorAll('.ed-card, .callout-strip'), { delay: 100, each: 110 });
+  },
+  pipeline(scene) {
+    unveil(scene.querySelectorAll('.src-card'), { delay: 60, each: 55 });
+    scene.querySelectorAll('.flow-path').forEach((p, idx) => drawPath(p, 900, 160 + idx * 80));
+    unveil(scene.querySelectorAll('.step-card'), { delay: 320, each: 75 });
+  },
+  quality(scene) {
+    unveil(scene.querySelectorAll('.ed-card'), { delay: 80, each: 120 });
+    countUp(document.getElementById('match-pct'), 99.77, 1100, { decimals: 2, suffix: '%', delay: 140 });
+    scene.querySelectorAll('.unmatch-fill').forEach((bar, i) => {
+      if (isStill) { bar.style.width = bar.dataset.w; return; }
+      bar.style.width = '0%';
+      at(260 + i * 140, () => { bar.style.width = bar.dataset.w; });
+    });
+  },
+  'volume-hourly'(scene) {
+    unveil(scene.querySelectorAll('.chart-card'), { delay: 70, each: 120 });
+    renderVol10Chart();
+    renderHourlyChart();
+  },
+  'daily-welch'(scene) {
+    unveil(scene.querySelectorAll('.chart-card, .callout-strip'), { delay: 70, each: 110 });
+    renderDailyChart();
+    renderCIChart();
+  },
+  'supply-map'(scene) {
+    unveil(scene.querySelectorAll('.chart-card'), { delay: 70, each: 110 });
+    renderMWChart();
+    if (isStill) { drawTaipeiMap(1); return; }
+    const start = performance.now();
+    function step(now) {
+      const p = Math.min(1, (now - start) / 1300);
+      drawTaipeiMap(1 - Math.pow(1 - p, 2));
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  },
+  'overlap-flip'(scene) {
+    unveil(scene.querySelectorAll('.ed-card, .rank-panel'), { delay: 80, each: 110 });
+    if (isStill) { setFlipMode('int'); return; }
+    setFlipMode('vol');
+    at(480, () => setFlipMode('int'));
+  },
+  'testing-skill'(scene) {
+    unveil(scene.querySelectorAll('.ed-card'), { delay: 80, each: 120 });
+    countUp(document.getElementById('test-pass-num'), 16, 800, { delay: 140 });
+    unveil(scene.querySelectorAll('#test-ledger span'), { delay: 200, each: 30 });
+  },
+  'audit-rerun'(scene) {
+    unveil(scene.querySelectorAll('.ed-card'), { delay: 80, each: 110 });
+    countUp(document.getElementById('prompt-score'), 10, 950, { from: 2, delay: 180 });
+  },
+  conclusions(scene) {
+    unveil(scene.querySelectorAll('.ed-card'), { delay: 80, each: 120 });
+  },
+  'team-entry'(scene) {
+    unveil(scene.querySelectorAll('.team-card, .entry-banner'), { delay: 70, each: 80 });
+  }
+};
+
+function estimateSec(b) {
+  if (b.duration > 0) return b.duration;
+  const s = b.say || '';
+  const cjk = (s.match(/[\u3400-\u9fff]/g) || []).length;
+  return Math.max(4.5, cjk / META.speechRate + 1.4);
+}
+
+function goTo(targetIdx) {
+  qaModal.classList.remove('open');
+  const idx = Math.max(0, Math.min(BEATS.length - 1, targetIdx));
+  const dir = idx - currentIdx;
+  const fromScene = scenes[currentIdx];
+  const toScene = scenes[idx];
+  const beat = BEATS[idx];
+
+  clearChoreo();
+  currentIdx = idx;
+
+  railChapter.textContent = beat.chapter;
+  railCounter.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(BEATS.length).padStart(2, '0')}`;
+  railProg.style.width = `${((idx + 1) / BEATS.length) * 100}%`;
+  subtitleEl.textContent = isStill || isBare ? '' : (isVideo || isPlaying ? beat.say : '');
+
+  document.getElementById('nd-chapter').textContent = `${beat.chapter} (${beat.speaker})`;
+  document.getElementById('nd-dur').textContent = `約 ${estimateSec(beat).toFixed(1)} 秒`;
+  document.getElementById('nd-say').textContent = beat.say;
+  document.getElementById('nd-note').textContent = beat.note ? `備註：${beat.note}` : '';
+
+  if (fromScene !== toScene) {
+    const tName = (dir >= 0 ? beat.transition : BEATS[idx + 1]?.transition) || 'cut';
+    const bridgeFn = MOTION.bridges[tName];
+    if (bridgeFn && !isStill) bridgeFn({ fromScene, toScene, dir });
+    else {
+      if (fromScene) fromScene.classList.remove('is-active', 'is-leaving');
+      toScene.classList.add('is-active');
+    }
+  } else {
+    toScene.classList.add('is-active');
+  }
+
+  if (CHOREO[beat.id]) CHOREO[beat.id](toScene);
+  const url = new URL(location.href);
+  url.searchParams.set('p', String(idx + 1));
+  history.replaceState(null, '', url);
+}
+
+function togglePlay() {
+  isPlaying = !isPlaying;
+  const btn = document.getElementById('btn-play');
+  btn.classList.toggle('playing', isPlaying);
+  btn.textContent = isPlaying ? '❚❚ 暫停播放' : '▶ 播放影片模式';
+  if (playingTimer) { clearTimeout(playingTimer); playingTimer = null; }
+  if (isPlaying) {
+    subtitleEl.textContent = BEATS[currentIdx].say;
+    const scheduleNext = () => {
+      const ms = estimateSec(BEATS[currentIdx]) * 1000;
+      playingTimer = setTimeout(() => {
+        if (!isPlaying) return;
+        if (currentIdx < BEATS.length - 1) {
+          goTo(currentIdx + 1);
+          scheduleNext();
+        } else {
+          togglePlay();
+        }
+      }, ms);
+    };
+    scheduleNext();
+  } else {
+    subtitleEl.textContent = isVideo ? BEATS[currentIdx].say : '';
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && qaModal.classList.contains('open')) { qaModal.classList.remove('open'); return; }
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); goTo(currentIdx + 1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Backspace') { e.preventDefault(); goTo(currentIdx - 1); }
+  else if (e.key === 'Home') goTo(0);
+  else if (e.key === 'End') goTo(BEATS.length - 1);
+  else if (e.key === 'n' || e.key === 'N') document.getElementById('notes-drawer').classList.toggle('open');
+  else if (e.key === 'c' || e.key === 'C') document.getElementById('camera-safe-zone').classList.toggle('open');
+  else if (e.key === 'p' || e.key === 'P') togglePlay();
+  else if (e.key === 'f' || e.key === 'F') {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  }
+});
+
+stage.addEventListener('click', (e) => {
+  if (e.target.closest('button, a, input, select, canvas, #qa-modal')) return;
+  const rect = stage.getBoundingClientRect();
+  const relX = (e.clientX - rect.left) / rect.width;
+  if (relX < 0.25) goTo(currentIdx - 1);
+  else goTo(currentIdx + 1);
+});
+
+document.getElementById('btn-prev').addEventListener('click', () => goTo(currentIdx - 1));
+document.getElementById('btn-next').addEventListener('click', () => goTo(currentIdx + 1));
+document.getElementById('btn-play').addEventListener('click', togglePlay);
+document.getElementById('btn-notes').addEventListener('click', () => document.getElementById('notes-drawer').classList.toggle('open'));
+document.getElementById('btn-pip').addEventListener('click', () => document.getElementById('camera-safe-zone').classList.toggle('open'));
+document.getElementById('btn-fs').addEventListener('click', () => {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen?.();
+});
+
+window.__beatdeck = {
+  version: "1.0",
+  meta: META,
+  list: () => BEATS.map((b, i) => ({ ...b, index: i })),
+  current: () => currentIdx,
+  goTo,
+  setSubtitle: (t) => { subtitleEl.textContent = t || ''; },
+  bridges: Object.keys(MOTION.bridges),
+  relations: MOTION.relations
+};
+
+const pParam = parseInt(params.get('p') || '1', 10);
+const startBeat = Number.isFinite(pParam) ? Math.max(0, Math.min(BEATS.length - 1, pParam - 1)) : 0;
+function renderAllScenesForPrint() {
+  const prevStill = isStill;
+  BEATS.forEach((b, i) => {
+    if (CHOREO[b.id]) CHOREO[b.id](scenes[i]);
+  });
+  return prevStill;
+}
+window.addEventListener('beforeprint', () => {
+  renderAllScenesForPrint();
+});
+Promise.race([document.fonts?.ready || Promise.resolve(), new Promise(r => setTimeout(r, 800))]).then(() => {
+  if (isStill) {
+    renderAllScenesForPrint();
+  }
+  goTo(startBeat);
+  document.body.dataset.ready = "1";
+});
+</script>
+</body>
+</html>

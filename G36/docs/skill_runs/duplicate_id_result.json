@@ -1,0 +1,5 @@
+{
+  "status": "rejected",
+  "error": "stations: duplicate station ID; stop before merging",
+  "action": "Stop before merging. Correct the source or document the unresolved issue."
+}

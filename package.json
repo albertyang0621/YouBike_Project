@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "description": "Optional runner for the same base-R statistical analysis via WebR",
+  "type": "module",
+  "dependencies": { "webr": "0.6.1" }
+}

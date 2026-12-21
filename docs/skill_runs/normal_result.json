@@ -1,0 +1,6 @@
+{
+  "status": "pass",
+  "rows": 1752,
+  "unique_station_ids": 1752,
+  "message": "Required schema, uniqueness, capacity, coordinates and category checks passed."
+}

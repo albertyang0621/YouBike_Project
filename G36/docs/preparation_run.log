@@ -1,0 +1,39 @@
+Processed 2,000,000 released rental rows
+Processed 4,000,000 released rental rows
+Processed 6,000,000 released rental rows
+{
+  "period": "2026-06-01 to 2026-06-30",
+  "raw_rental_rows": 6309401,
+  "valid_rental_rows": 6309401,
+  "invalid_time": 0,
+  "invalid_station_name": 0,
+  "outside_target_month": 0,
+  "infodate_disagrees_with_rent_date": 0,
+  "calendar_days": 30,
+  "rental_station_names": 1762,
+  "supply_stations": 1752,
+  "matched_station_names": 1747,
+  "unmatched_rental_rows": 14775,
+  "matched_rental_share": 0.9976582563067398,
+  "matched_stations_under_30_active_days": 39,
+  "matched_stations_under_20_active_days": 17,
+  "bike_category_counts": {
+    "高": 1710,
+    "中": 42
+  },
+  "dock_category_counts": {
+    "高": 1747,
+    "中": 5
+  },
+  "bike_type_counts": {
+    "一般車": 5888427,
+    "電輔車": 420974
+  },
+  "released_timestamp_minute_counts": {
+    "0": 6309401
+  },
+  "duplicate_policy": "Do not remove identical released ride rows: hour-bucket timestamps and absent trip IDs cannot identify duplicate transactions.",
+  "join_policy": "NFKC + outer whitespace only; preserve _1/_2 and no fuzzy matching; enforce many_to_one; log unmatched names.",
+  "category_policy": "Only ordinal category available; no numeric availability percentages or future stock prediction inferred.",
+  "raw_sha256": "075edff9e14aa61ab33a8f1c0406920a38b06a1894866525ab2948affbdc5038"
+}
