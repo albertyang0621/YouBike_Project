@@ -1,0 +1,2 @@
+"comparison","n_high","n_medium","n_under_30_active_days","n_under_20_active_days","median_high","median_medium","W","p_value","rank_biserial"
+"high_vs_medium_bike_availability_active_days",1705,42,39,17,3.48205128205128,6.42944444444444,20150,1.25347631162626e-06,-0.437229437229437
